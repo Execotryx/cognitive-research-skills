@@ -2,6 +2,12 @@
 
 **Cognitive Research** packages one investigator and 29 reasoning methods as instruction-only skills. Give the investigator a subject and it chooses methods, checks the available evidence and reports what is still uncertain. Python is optional. The plugin needs no API key or MCP server.
 
+| Where you want to investigate | How to start |
+|---|---|
+| Desktop Codex | [Install from the GitHub marketplace](#desktop-codex), then select the plugin’s `research-investigator` skill. |
+| ChatGPT Work | [Download the plugin ZIP](https://github.com/Execotryx/cognitive-research-skills/raw/refs/heads/main/dist/cognitive-research.zip) and follow the [workspace upload instructions](#chatgpt-work). |
+| A delegated Codex session | [Open the checkout](#use-in-this-checkout) and ask Codex to delegate to `research_investigator`. |
+
 ## Install the plugin
 
 ### Desktop Codex
@@ -25,11 +31,9 @@ A successful investigation identifies the joint speedup, leaves individual attri
 
 A local Codex installation covers the local client. Cloud Work requires the plugin to be available to that account or workspace. Upload access depends on the plan and workspace permissions. See [OpenAI's plugin installation and upload guidance](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt).
 
-The upload ZIP contains the manifest and the 30 skill files. To rebuild it from a committed revision, run this in the repository root:
+### What has been verified
 
-```sh
-git archive --format=zip --output=dist/cognitive-research.zip HEAD:.agents .codex-plugin skills
-```
+For version **1.0.0**, the Codex CLI installed the plugin from this GitHub marketplace. Codex discovered all 30 enabled skills outside the checkout, including `cognitive-research:research-investigator`. The packaged manifest and skill files matched the download ZIP byte for byte. End-to-end invocation in the desktop UI and in a hosted ChatGPT Work workspace remains unverified.
 
 ## Use in this checkout
 
@@ -53,7 +57,7 @@ To use a skill directly, type `$` to open the skill picker or try this in the Co
 
 > Use $triz to investigate whether an offline notes app can keep search results fresh while limiting background indexing on battery power.
 
-## Make the package available in other projects
+## Use the delegated Codex agent in other projects
 
 Choose project scope for one target repository or user scope for all your local projects. In the table, `~` is your user home directory (on Windows, `$HOME` in PowerShell). For the user agent directory, substitute your configured `CODEX_HOME` for `~/.codex` if you use a custom location.
 
@@ -66,6 +70,14 @@ Choose project scope for one target repository or user scope for all your local 
 2. Preserve existing agents and skills. If a same-named item exists, compare its contents before replacing it. A single copy per scope avoids duplicate names in the picker.
 3. Open a fresh Codex session in the target project. Use `/skills` to find `strong-inference`, then try the delegation prompt above. If skills appear but delegation fails, check that the TOML is in the **agents** directory for the same scope and that the parent session has subagents enabled.
 4. To update a checkout installation, run `git pull --ff-only` there. For copied installations, then repeat the copy and check for method renames or removals in the diff. To uninstall a copied installation, remove the agent file and the individual skill folders you copied. Other installed skills can share the parent directory.
+
+## Rebuild the upload ZIP
+
+The upload ZIP contains the manifest and the 30 skill files. To rebuild it from a committed revision, run this in the repository root:
+
+```sh
+git archive --format=zip --output=dist/cognitive-research.zip HEAD:.agents .codex-plugin skills
+```
 
 ## Coverage and design
 
