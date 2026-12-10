@@ -1,14 +1,35 @@
-# Cognitive Research for Codex and ChatGPT Work
+# Cognitive Research
 
 **Cognitive Research** packages one investigator and 29 reasoning methods as instruction-only skills. Give the investigator a subject and it chooses methods, checks the available evidence and reports what is still uncertain. Python is optional. The plugin needs no API key or MCP server.
 
 | Where you want to investigate | How to start |
 |---|---|
+| Claude Code | [Install the Claude Code plugin](#claude-code), then delegate to its investigator or invoke the skill directly. |
 | Desktop Codex | [Install from the GitHub marketplace](#desktop-codex), then select the plugin’s `research-investigator` skill. |
 | ChatGPT Work | [Download the plugin ZIP](https://github.com/Execotryx/cognitive-research-skills/raw/refs/heads/main/dist/cognitive-research.zip) and follow the [workspace upload instructions](#chatgpt-work). |
 | A delegated Codex session | [Open the checkout](#use-in-this-checkout) and ask Codex to delegate to `research_investigator`. |
 
 ## Install the plugin
+
+### Claude Code
+
+Install the plugin from its compatibility branch. Run these commands in your terminal.
+
+```sh
+claude plugin marketplace add "Execotryx/cognitive-research-skills#compat/claude-code"
+claude plugin install cognitive-research@research-skills
+claude plugin details cognitive-research@research-skills
+```
+
+The inventory should list 30 skills and one agent. In a fresh Claude Code session in any project, try:
+
+> Delegate to the cognitive-research:research-investigator agent. A job took 8 seconds with caching and batching off and 4 seconds with both on. Use only those timings. What can we conclude, and which measurement would distinguish the explanations?
+
+To run the same procedure in the current conversation, enter `/cognitive-research:research-investigator` followed by your question. To run an individual method, use its slash command, such as `/cognitive-research:strong-inference`.
+
+Verified with Claude Code 2.1.337 from outside the repository. A marketplace install exposed one agent and all 30 skills. A local test endpoint exercised delegation and confirmed that Claude sent both the subagent instructions and the preloaded investigator skill.
+
+The [marketplace](.claude-plugin/marketplace.json) points to the existing `.agents` directory. Its [Claude Code subagent](.agents/agents/research-investigator.md) preloads the investigator skill and loads individual reasoning methods as needed. See the [Claude Code plugin manifest reference](https://code.claude.com/docs/en/plugins/manifest-reference) and [subagent guide](https://code.claude.com/docs/en/sub-agents).
 
 ### Desktop Codex
 
