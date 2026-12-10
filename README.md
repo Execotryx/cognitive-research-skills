@@ -1,6 +1,35 @@
-# Cognitive Research Skills for Codex
+# Cognitive Research for Codex and ChatGPT Work
 
-Give `research_investigator` a subject and it selects from 29 short reasoning skills. Each skill is a single Markdown file. The investigator can use evidence and tools available in its parent session, including Python when a calculation helps. The package itself has no Python dependency.
+**Cognitive Research** packages one investigator and 29 reasoning methods as instruction-only skills. Give the investigator a subject and it chooses methods, checks the available evidence and reports what is still uncertain. Python is optional. The plugin needs no API key or MCP server.
+
+## Install the plugin
+
+### Desktop Codex
+
+Using a recent Codex CLI under the same user configuration as your desktop client, run:
+
+```sh
+codex plugin marketplace add Execotryx/cognitive-research-skills --ref main
+codex plugin add cognitive-research@research-skills
+```
+
+Open a new desktop Codex session. Select **Cognitive Research** from Plugins and ask it to use the **research-investigator** skill.
+
+### ChatGPT Work
+
+Download [cognitive-research.zip](https://github.com/Execotryx/cognitive-research-skills/raw/refs/heads/main/dist/cognitive-research.zip). In a workspace with plugin upload enabled, an authorized owner or administrator can open **Admin console → Plugins → Add → Upload plugin**. Install or enable **Cognitive Research** for the intended account. In a fresh Work chat, type `@`, select the plugin and use a prompt like this:
+
+> Use the research investigator to determine what caused an offline search benchmark to fall from 8 s to 4 s when both caching and batching were enabled. Use only those timings. What measurement would distinguish the explanations?
+
+A successful investigation identifies the joint speedup, leaves individual attribution open, and suggests measuring each optimization separately. Work performs the investigation in the current chat. The checkout below also provides a named Codex subagent for explicit delegation.
+
+A local Codex installation covers the local client. Cloud Work requires the plugin to be available to that account or workspace. Upload access depends on the plan and workspace permissions. See [OpenAI's plugin installation and upload guidance](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt).
+
+The upload ZIP contains the manifest and the 30 skill files. To rebuild it from a committed revision, run this in the repository root:
+
+```sh
+git archive --format=zip --output=dist/cognitive-research.zip HEAD:.agents .codex-plugin skills
+```
 
 ## Use in this checkout
 
@@ -31,12 +60,12 @@ Choose project scope for one target repository or user scope for all your local 
 | Copy from this checkout | One target repository | All local projects |
 |---|---|---|
 | `.codex/agents/research_investigator.toml` | `<repo>/.codex/agents/research_investigator.toml` | `~/.codex/agents/research_investigator.toml` |
-| All 29 method directories **inside** `.agents/skills/` | `<repo>/.agents/skills/<method>/SKILL.md` | `~/.agents/skills/<method>/SKILL.md` |
+| All 30 skill directories (investigator + methods) **inside** `.agents/skills/` | `<repo>/.agents/skills/<method>/SKILL.md` | `~/.agents/skills/<method>/SKILL.md` |
 
-1. Create the destination directories if needed. Copy the agent file and each method folder into its indicated destination, preserving the method folder names. In a file manager, enable hidden files to see the dot-prefixed source directories.
+1. Create the destination directories if needed. Copy the agent file and each method folder into its indicated destination, preserving the skill folder names. In a file manager, enable hidden files to see the dot-prefixed source directories.
 2. Preserve existing agents and skills. If a same-named item exists, compare its contents before replacing it. A single copy per scope avoids duplicate names in the picker.
 3. Open a fresh Codex session in the target project. Use `/skills` to find `strong-inference`, then try the delegation prompt above. If skills appear but delegation fails, check that the TOML is in the **agents** directory for the same scope and that the parent session has subagents enabled.
-4. To update a checkout installation, run `git pull --ff-only` there. For copied installations, then repeat the copy and check for method renames or removals in the diff. To uninstall a copied installation, remove the agent file and the individual method folders you copied. Other installed skills can share the parent directory.
+4. To update a checkout installation, run `git pull --ff-only` there. For copied installations, then repeat the copy and check for method renames or removals in the diff. To uninstall a copied installation, remove the agent file and the individual skill folders you copied. Other installed skills can share the parent directory.
 
 ## Coverage and design
 

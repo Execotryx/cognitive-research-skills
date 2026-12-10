@@ -1,0 +1,16 @@
+{
+  "name": "cognitive-research",
+  "version": "1.0.0",
+  "description": "Investigate a subject with 29 reasoning methods and check the conclusions against evidence.",
+  "author": {
+    "name": "Execotryx"
+  },
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Cognitive Research",
+    "shortDescription": "Investigate a question using 29 reasoning methods.",
+    "defaultPrompt": [
+      "Use the research investigator to investigate a subject and report what the evidence supports."
+    ]
+  }
+}
