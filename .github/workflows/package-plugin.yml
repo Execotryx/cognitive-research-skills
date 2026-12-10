@@ -1,0 +1,35 @@
+name: Package plugin
+
+on:
+  push:
+    branches:
+      - '**'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: package-plugin-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    if: ${{ !github.event.deleted }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+
+      - name: Build and validate the upload ZIP
+        run: python3 scripts/build_plugin.py
+
+      - name: Commit the archive if it changed
+        run: |
+          git add -- dist/cognitive-research.zip
+          if git diff --cached --quiet; then
+            echo "The committed archive is current."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Rebuild plugin upload archive'
+          git push origin "HEAD:$GITHUB_REF"

@@ -71,12 +71,16 @@ Choose project scope for one target repository or user scope for all your local 
 3. Open a fresh Codex session in the target project. Use `/skills` to find `strong-inference`, then try the delegation prompt above. If skills appear but delegation fails, check that the TOML is in the **agents** directory for the same scope and that the parent session has subagents enabled.
 4. To update a checkout installation, run `git pull --ff-only` there. For copied installations, then repeat the copy and check for method renames or removals in the diff. To uninstall a copied installation, remove the agent file and the individual skill folders you copied. Other installed skills can share the parent directory.
 
-## Rebuild the upload ZIP
+## Automatic upload ZIP builds
 
-The upload ZIP contains the manifest and the 30 skill files. To rebuild it from a committed revision, run this in the repository root:
+The [Package plugin workflow](.github/workflows/package-plugin.yml) runs on branch pushes, including pushes created by merging a pull request. It builds the ZIP from the committed manifest and skills, validates the embedded listing metadata and commits a changed archive to `dist/cognitive-research.zip` on the same branch. The workflow needs permission to write repository contents and push that commit under the branch's rules.
+
+Version **1.0.1** fixes the missing `interface.longDescription` in the 1.0.0 upload ZIP. If you received that validation error, download a fresh ZIP from the link above.
+
+To build the same ZIP locally, commit the source changes first, then run the following command with Python 3 and a Git version that supports `git archive --mtime`:
 
 ```sh
-git archive --format=zip --output=dist/cognitive-research.zip HEAD:.agents .codex-plugin skills
+python scripts/build_plugin.py
 ```
 
 ## Coverage and design
