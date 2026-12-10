@@ -1,4 +1,4 @@
-# Cognitive Research for Codex and ChatGPT Work
+# Cognitive Research
 
 **Cognitive Research** packages one investigator and 29 reasoning methods as instruction-only skills. Give the investigator a subject and it chooses methods, checks the available evidence and reports what is still uncertain. Python is optional. The plugin needs no API key or MCP server.
 
@@ -6,6 +6,7 @@
 |---|---|
 | Desktop Codex | [Install from the GitHub marketplace](#desktop-codex), then select the plugin’s `research-investigator` skill. |
 | ChatGPT Work | [Download the plugin ZIP](https://github.com/Execotryx/cognitive-research-skills/raw/refs/heads/main/dist/cognitive-research.zip) and follow the [workspace upload instructions](#chatgpt-work). |
+| GitHub Copilot | [Install in Copilot CLI or VS Code](#github-copilot), then select the research investigator. |
 | A delegated Codex session | [Open the checkout](#use-in-this-checkout) and ask Codex to delegate to `research_investigator`. |
 
 ## Install the plugin
@@ -34,6 +35,38 @@ A local Codex installation covers the local client. Cloud Work requires the plug
 ### What has been verified
 
 For version **1.0.0**, the Codex CLI installed the plugin from this GitHub marketplace. Codex discovered all 30 enabled skills outside the checkout, including `cognitive-research:research-investigator`. The packaged manifest and skill files matched the download ZIP byte for byte. End-to-end invocation in the desktop UI and in a hosted ChatGPT Work workspace remains unverified.
+
+### GitHub Copilot
+
+Run these commands in your terminal to install the plugin in Copilot CLI from its compatibility branch.
+
+```sh
+copilot plugin marketplace add "Execotryx/cognitive-research-skills#compat/github-copilot"
+copilot plugin install cognitive-research@research-skills
+copilot skill list
+```
+
+From the project you want to investigate, start a session with the named agent:
+
+```sh
+copilot --agent cognitive-research:research-investigator
+```
+
+> A job took 8 seconds with caching and batching off and 4 seconds with both on. Use only those timings. Which effect can you measure, and which experiment would separate the two causes?
+
+The investigator should identify the combined 2× speedup, explain the limits on individual attribution, and propose the caching-only and batching-only measurements. In an existing Copilot CLI session, use `/agent` to select the investigator.
+
+For **VS Code** with the Copilot harness, clone the compatibility branch:
+
+```sh
+git clone --branch compat/github-copilot --single-branch https://github.com/Execotryx/cognitive-research-skills.git
+```
+
+Run **Chat: Install Plugin from Source** in the Command Palette and enter the absolute path to the checkout’s `.agents` directory. Open a fresh Copilot chat in your target project, select **research-investigator** from the agent picker, and use the sample prompt above.
+
+Verified with Copilot CLI 1.0.124 from outside the repository. A marketplace install exposed 30 enabled skills and one user-selectable plugin agent. A local test endpoint confirmed that the CLI sent the selected investigator’s instructions. The VS Code installation steps follow its published plugin guide and have not been exercised in the editor.
+
+The [Copilot marketplace](.github/plugin/marketplace.json) installs the [Agent Plugins 1.0 manifest](.agents/plugin.json) alongside the shared skills. The [custom agent](.agents/com.github.copilot/agents/research-investigator.agent.md) loads the investigator skill by name. See the [Copilot CLI plugin reference](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference) and [VS Code plugin guide](https://code.visualstudio.com/docs/agent-customization/agent-plugins).
 
 ## Use in this checkout
 

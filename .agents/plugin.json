@@ -1,0 +1,9 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "cognitive-research",
+  "version": "1.0.1",
+  "description": "Investigate a subject with 29 reasoning methods and check the conclusions against evidence.",
+  "author": {
+    "name": "Execotryx"
+  }
+}
