@@ -13,10 +13,10 @@
 
 ### Claude Code
 
-Install the plugin from its compatibility branch. Run these commands in your terminal.
+Run these commands in your terminal to install the plugin from the repository marketplace.
 
 ```sh
-claude plugin marketplace add "Execotryx/cognitive-research-skills#compat/claude-code"
+claude plugin marketplace add Execotryx/cognitive-research-skills
 claude plugin install cognitive-research@research-skills
 claude plugin details cognitive-research@research-skills
 ```
