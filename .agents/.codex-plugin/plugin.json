@@ -1,6 +1,6 @@
 {
   "name": "cognitive-research",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Investigate a subject with 29 reasoning methods and check the conclusions against evidence.",
   "author": {
     "name": "Execotryx"
@@ -8,7 +8,15 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "Cognitive Research",
-    "shortDescription": "Investigate a question using 29 reasoning methods.",
+    "shortDescription": "Investigate with 29 methods",
+    "longDescription": "For researchers and engineers investigating a question, the investigator selects from 29 reasoning methods, compares explanations and checks claims against available evidence. It reports unresolved questions and suggests measurements that could distinguish competing explanations. Its conclusions depend on the sources and tools available in the current session.",
+    "developerName": "Execotryx",
+    "category": "Productivity",
+    "capabilities": [
+      "Compare explanations",
+      "Check evidence",
+      "Design discriminating tests"
+    ],
     "defaultPrompt": [
       "Use the research investigator to investigate a subject and report what the evidence supports."
     ]
