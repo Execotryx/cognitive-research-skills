@@ -38,10 +38,10 @@ For version **1.0.0**, the Codex CLI installed the plugin from this GitHub marke
 
 ### GitHub Copilot
 
-Run these commands in your terminal to install the plugin in Copilot CLI from its compatibility branch.
+Run these commands in your terminal to install the plugin in Copilot CLI from the repository marketplace.
 
 ```sh
-copilot plugin marketplace add "Execotryx/cognitive-research-skills#compat/github-copilot"
+copilot plugin marketplace add Execotryx/cognitive-research-skills
 copilot plugin install cognitive-research@research-skills
 copilot skill list
 ```
@@ -56,10 +56,10 @@ copilot --agent cognitive-research:research-investigator
 
 The investigator should identify the combined 2× speedup, explain the limits on individual attribution, and propose the caching-only and batching-only measurements. In an existing Copilot CLI session, use `/agent` to select the investigator.
 
-For **VS Code** with the Copilot harness, clone the compatibility branch:
+For **VS Code** with the Copilot harness, clone the repository:
 
 ```sh
-git clone --branch compat/github-copilot --single-branch https://github.com/Execotryx/cognitive-research-skills.git
+git clone https://github.com/Execotryx/cognitive-research-skills.git
 ```
 
 Run **Chat: Install Plugin from Source** in the Command Palette and enter the absolute path to the checkout’s `.agents` directory. Open a fresh Copilot chat in your target project, select **research-investigator** from the agent picker, and use the sample prompt above.
