@@ -1,0 +1,9 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "cognitive-research",
+  "displayName": "Cognitive Research",
+  "version": "1.0.1",
+  "description": "Investigate a subject with 29 reasoning methods and check the conclusions against evidence.",
+  "author": { "name": "Execotryx" },
+  "skills": "./.agents/skills"
+}

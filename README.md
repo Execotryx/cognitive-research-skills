@@ -4,6 +4,7 @@
 
 | Where you want to investigate | How to start |
 |---|---|
+| Google Antigravity CLI (`agy`) | [Install the plugin from the checkout](#google-antigravity-cli), then start a session with `agy --agent research-investigator`. |
 | Claude Code | [Install the Claude Code plugin](#claude-code), then delegate to its investigator or invoke the skill directly. |
 | Desktop Codex | [Install from the GitHub marketplace](#desktop-codex), then select the plugin’s `research-investigator` skill. |
 | ChatGPT Work | [Download the plugin ZIP](https://github.com/Execotryx/cognitive-research-skills/raw/refs/heads/main/dist/cognitive-research.zip) and follow the [workspace upload instructions](#chatgpt-work). |
@@ -11,6 +12,30 @@
 | A delegated Codex session | [Open the checkout](#use-in-this-checkout) and ask Codex to delegate to `research_investigator`. |
 
 ## Install the plugin
+
+### Google Antigravity CLI
+
+From the root of the checkout containing [the Antigravity manifest](.antigravity-plugin/plugin.json), run:
+
+```sh
+agy plugin install .
+agy plugin list --json
+agy agents
+```
+
+The inventory should show `cognitive-research` enabled with 30 skills and one agent. In the project you want to investigate, start a session using your usual Antigravity authentication:
+
+```sh
+agy --agent research-investigator
+```
+
+> Use strong-inference. A job took 8 seconds with caching and batching off and 4 seconds with both on. What do those timings establish, and which measurements would separate the effects?
+
+The investigator should identify the combined 2× speedup and propose measuring caching alone and batching alone. You can also ask an existing Antigravity session to delegate a question to `research-investigator`.
+
+Verified with `agy` 1.5.29 in a clean profile outside the checkout. The CLI discovered all 30 skills and the named agent. A local test endpoint confirmed that the CLI sent the agent instructions and successfully read both the investigator and strong-inference skill files. The endpoint supplied scripted responses for this check.
+
+The manifest points to the shared `.agents/skills` directory. Local installation preserves that directory. `agy plugin validate --strict .` flags it because Google's Marketplace packager excludes dot-prefixed directories. See the [Antigravity plugin guide](https://antigravity.google/docs/build-plugins/).
 
 ### Claude Code
 
