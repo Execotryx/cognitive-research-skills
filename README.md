@@ -15,7 +15,7 @@
 
 ### Google Antigravity CLI
 
-From the root of the checkout containing [the Antigravity manifest](.antigravity-plugin/plugin.json), run:
+From the root of the checkout containing [the Antigravity manifest](plugin.json), run:
 
 ```sh
 agy plugin install .
@@ -35,7 +35,14 @@ The investigator should identify the combined 2× speedup and propose measuring 
 
 Verified with `agy` 1.5.29 in a clean profile outside the checkout. The CLI discovered all 30 skills and the named agent. A local test endpoint confirmed that the CLI sent the agent instructions and successfully read both the investigator and strong-inference skill files. The endpoint supplied scripted responses for this check.
 
-The manifest points to the shared `.agents/skills` directory. Local installation preserves that directory. `agy plugin validate --strict .` flags it because Google's Marketplace packager excludes dot-prefixed directories. See the [Antigravity plugin guide](https://antigravity.google/docs/build-plugins/).
+The [Antigravity bundle](dist/cognitive-research-antigravity.zip) contains the native manifest, the agent and all 30 skills under the standard top-level `skills/` directory. To install from the ZIP, extract it and run `agy plugin install .` in the extracted directory. To check both distributions from the checkout, run:
+
+```sh
+agy plugin validate --strict .
+agy plugin validate --strict dist/cognitive-research-antigravity.zip
+```
+
+Both reports should show 30 skills and one agent. See the [Antigravity plugin guide](https://antigravity.google/docs/build-plugins/).
 
 ### Claude Code
 
@@ -152,11 +159,13 @@ Choose project scope for one target repository or user scope for all your local 
 
 ## Automatic upload ZIP builds
 
-The [Package plugin workflow](.github/workflows/package-plugin.yml) runs on branch pushes, including pushes created by merging a pull request. It builds the ZIP from the committed manifest and skills, validates the embedded listing metadata and commits a changed archive to `dist/cognitive-research.zip` on the same branch. The workflow needs permission to write repository contents and push that commit under the branch's rules.
+The [Package plugin workflow](.github/workflows/package-plugin.yml) builds both ZIPs on branch pushes and merges. It validates the ChatGPT Work listing metadata, compares the packaged skills byte for byte, and commits changed archives to `dist/` on the same branch. The workflow needs permission to write repository contents and push that commit under the branch's rules.
+
+Edit shared skills in `.agents/skills/`. Mirror additions, edits and removals into the top-level `skills/` directory before committing (for example, `rsync -a --delete .agents/skills/ skills/` from the checkout root). The build rejects any difference between the two committed trees.
 
 Version **1.0.1** fixes the missing `interface.longDescription` in the 1.0.0 upload ZIP. If you received that validation error, download a fresh ZIP from the link above.
 
-To build the same ZIP locally, commit the source changes first, then run the following command with Python 3 and a Git version that supports `git archive --mtime`:
+To build both ZIPs locally, commit the source changes first, then run the following command with Python 3 and a Git version that supports `git archive --mtime`:
 
 ```sh
 python scripts/build_plugin.py
