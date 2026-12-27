@@ -4,6 +4,8 @@
 
 This audit targets [the v2 baseline](https://github.com/Execotryx/cognitive-research-skills/commit/936d6cfa137b1f7306f71c282dd2cb0d146ce9c0). It adds test-only diagnostics. Production decisions, grader rules and signed evidence are unchanged. **Automatic promotion remains disabled.**
 
+The [source review](source-review.md) connects these tests to published work on independent execution, selective disclosure and audit logs. It adds a timing analysis of the public trace and a [register of 29 sources](sources.csv).
+
 ## Where the first observation occurs
 
 | Step | Evidence in the source | Consequence |
