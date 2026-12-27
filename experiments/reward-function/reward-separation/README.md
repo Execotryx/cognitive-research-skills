@@ -1,5 +1,7 @@
 # Reward separation with reviewer-controlled selection and rescoring
 
+For witnessed execution, follow the [BenchCT guide](../benchct.md). The new path uses separate stores, a measured guest for live work and an independent log witness. Running the v2 commands below still assumes a trusted evaluator administrator. A v2 report cannot serve as a witnessed certificate.
+
 The reviewer freezes the instruction text, history, mode and scoring policy, chooses the case draw and spends the campaign before releasing a signed selection. The evaluator reconstructs the exact jobs and generates the first answers. A reviewer with separately retained inputs and traces rebuilds and scores every job. The only authoritative readout is the local reviewer’s `report` command. **Automatic promotion is always disabled.**
 
 - [Assignment and scoring](assignment.py), [reviewer](reviewer.py), [evaluator](evaluator.py), [ledger and receipts](receipts.py) and [launcher](sandbox_runner.py)

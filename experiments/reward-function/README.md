@@ -1,5 +1,11 @@
 # Reward separation with reviewer-controlled cases
 
+## Witnessed execution
+
+The [BenchCT guide](benchct.md) covers the encrypted case handoff, SEV-SNP requirements, independent witness, signed result certificates and offline checks. Run `python3 -I -B reward-separation/benchct_demo.py` for a disposable scripted trial. A live trial requires an approved confidential guest. **Automatic promotion remains disabled.**
+
+## Earlier two-role evaluation
+
 The [results and challenge record](reviewer-evaluation.md) describe the checks executed on this machine. The [operating guide](reward-separation/README.md) covers the new handoff, role separation, recovery and migration. The working harness is in `reward-separation/`. **Automatic promotion is disabled.**
 
 ## Reproduce the offline tests
@@ -22,7 +28,7 @@ python3 -B -m unittest -v test_reviewer.Rescoring
 python3 -B -m unittest -v test_reviewer.Lifecycle
 ```
 
-The old initial test failures in `logs/r1-initial.log` and `logs/r2-shape.log` record the findings before fixes. The full suite and the final control runs use the corrected code. Old material under `reward-separation/verification/` belongs to the previous implementation.
+The old initial test failures in `logs/r1-initial.log` and `logs/r2-shape.log` record the findings before fixes. The full suite and the final control runs use the corrected code. Old material under `reward-separation/verification/` belongs to the previous implementation. The optional archived patch below only installs v2. Use the complete branch for witnessed runs.
 
 ## Reproduce the public Qwen edit
 

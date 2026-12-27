@@ -1,0 +1,23 @@
+test_fixture_offer_cannot_open_live_panel (__main__.HardwareBoundary.test_fixture_offer_cannot_open_live_panel) ... ok
+test_no_fallback_when_tool_or_endorsements_missing (__main__.HardwareBoundary.test_no_fallback_when_tool_or_endorsements_missing) ... ok
+test_refuse_untrusted_report_fields (__main__.HardwareBoundary.test_refuse_untrusted_report_fields) ... ok
+test_verifier_requires_both_tool_checks (__main__.HardwareBoundary.test_verifier_requires_both_tool_checks) ... ok
+test_append_idempotence_fork_rollback_and_double_result (__main__.Protocol.test_append_idempotence_fork_rollback_and_double_result) ... ok
+test_changed_runtime_stops_before_offer (__main__.Protocol.test_changed_runtime_stops_before_offer) ... ok
+test_complete_log_and_fresh_reply (__main__.Protocol.test_complete_log_and_fresh_reply) ... ok
+test_consistent_signatures_but_missing_inclusion (__main__.Protocol.test_consistent_signatures_but_missing_inclusion) ... ok
+test_dispatch_ciphertext_and_restarted_guest (__main__.Protocol.test_dispatch_ciphertext_and_restarted_guest) ... ok
+test_distinct_roles_and_legacy_refusal (__main__.Protocol.test_distinct_roles_and_legacy_refusal) ... ok
+test_input_checkpoint_and_stale_offer (__main__.Protocol.test_input_checkpoint_and_stale_offer) ... ok
+test_interrupted_worker_no_result (__main__.Protocol.test_interrupted_worker_no_result) ... ok
+test_merkle_shape (__main__.Protocol.test_merkle_shape) ... ok
+test_no_unsigned_or_wrong_witness_reveal (__main__.Protocol.test_no_unsigned_or_wrong_witness_reveal) ... ok
+test_relay_cannot_replace_return_or_result (__main__.Protocol.test_relay_cannot_replace_return_or_result) ... ok
+test_relay_cannot_supply_a_worker_return (__main__.Protocol.test_relay_cannot_supply_a_worker_return) ... ok
+test_roundtrip_private_and_public (__main__.Protocol.test_roundtrip_private_and_public) ... ok
+test_signed_score_still_requires_independent_rescoring (__main__.Protocol.test_signed_score_still_requires_independent_rescoring) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 6.783s
+
+OK

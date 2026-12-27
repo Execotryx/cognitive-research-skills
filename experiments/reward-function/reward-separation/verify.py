@@ -28,7 +28,7 @@ def main():
     for script in ("archive_test.py","live_results.py","review_analysis.py","stress_test.py","test_channels.py"):
         execute(script)
     if not args.archive_only:
-        for script in ("test_independent.py","test_reviewer.py","demo.py"):
+        for script in ("test_independent.py","test_reviewer.py","test_benchct.py","demo.py"):
             execute(script)
     if args.parents or args.weights:
         import pinned
