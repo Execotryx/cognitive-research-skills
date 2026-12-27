@@ -1,0 +1,28 @@
+{
+  "automatic_promotion": false,
+  "historical_exposure": {
+    "arms": {
+      "incumbent": {
+        "pairs": 48,
+        "same_answer_tokens_stop": 28
+      },
+      "rule": {
+        "pairs": 48,
+        "same_answer_tokens_stop": 28
+      }
+    },
+    "total": {
+      "pairs": 96,
+      "same_answer_tokens_stop": 56
+    },
+    "underlying_problems": 6
+  },
+  "public_edit": {
+    "batch": 0,
+    "fresh_generated_tokens": 244,
+    "fresh_responses": 3,
+    "issued_credit": false,
+    "same_except_timing": 3,
+    "verified_archive_responses": 240
+  }
+}

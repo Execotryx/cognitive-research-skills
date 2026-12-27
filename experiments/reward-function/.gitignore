@@ -1,0 +1,10 @@
+# Local storage for the documented single-host exercises
+/assets/
+/local-review.*/
+/private/
+__pycache__/
+*.pyc
+*.gguf
+*.key
+ledger.sqlite*
+.release-history
