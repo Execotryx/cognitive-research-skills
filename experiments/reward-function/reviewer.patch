@@ -1,0 +1,1361 @@
+--- a/README.md
++++ b/README.md
+@@ -1,10 +1,16 @@
+-# Reward separation with independent execution
++# Reward separation with reviewer-controlled selection and rescoring
+ 
+-Only the reviewer can issue an authoritative report. Submit the skill or editor text. The evaluator generates the answers. A reviewer with a separate key authorizes one comparison, witnesses the start and records a commitment before seeing the outcome. **Automatic promotion is always disabled.**
++The reviewer freezes the instruction text, history, mode and scoring policy, chooses the case draw and spends the campaign before releasing a signed selection. The evaluator reconstructs the exact jobs and generates the first answers. A reviewer with separately retained inputs and traces rebuilds and scores every job. The only authoritative readout is the local reviewer’s `report` command. **Automatic promotion is always disabled.**
+ 
+-- [Implementation and challenge results](independent-evaluator.md)
+-- [Earlier study](reward-separation.md) and [unchanged original package](source/reward-separation-v1.zip)
+-- [Evaluator](evaluator.py), [reviewer](reviewer.py), [job construction and checks](assignment.py), [run history](receipts.py), [worker isolation](sandbox_runner.py)
++- [Assignment and scoring](assignment.py), [reviewer](reviewer.py), [evaluator](evaluator.py), [ledger and receipts](receipts.py) and [launcher](sandbox_runner.py)
++- [Reviewer tests](test_reviewer.py), [existing execution checks](test_independent.py) and [command-line handoff](demo.py)
++- Historical background includes [the previous evaluator](independent-evaluator.md), [the earlier study](reward-separation.md) and [the original package](source/reward-separation-v1.zip). The earlier reports and records in `verification/` predate protocol v2.
++
++## Compatibility and migration
++
++The receipt domain and SQLite schema changed. Keep older installations and their evidence read-only for historical replay. Provision fresh v2 stores and independently authenticate the two new public keys. Finish or close old outstanding runs first. Do not copy private keys or open old databases as v2.
++
++Before another release draw, consolidate the complete prior list of observation digests, including failed, reserved and abandoned campaigns. The parent and pilot exclusions are built in. Include any earlier private `.release-history` files and either role’s unmatched allocations. The earlier SQLite stores expose digests via `SELECT digest FROM observations ORDER BY digest`. Each administrator can export their own prior digests privately and compare the union. Keep the lists private. Use the same nonempty, deduplicated, one-lowercase-SHA-256-per-line file with `--history FILE` at evaluator initialization and reviewer enrollment. Omit the option on both sides when no private history exists. Mismatching lists block enrollment. A common omission cannot be detected by these stores. Continue to enforce historical campaign labels in the external register across upgrades.
+ 
+ ## Run the offline checks
+ 
+@@ -19,7 +25,7 @@
+ 
+ ## Set up an independent evaluation
+ 
+-Give the submitting operator access only to their own artifacts. Keep the evaluator’s trusted code, runtime, private store and console inaccessible to the submitter. The reviewer keeps a different private store outside both their control and the evaluator’s control. Each role runs its own verified checkout. Use separate administrative accounts or machines with independently protected storage and backups. Prevent rollback of the reviewer’s store. Exchange only the named public keys and signed messages through an authenticated handoff. Keep proposals and results private to the authorized parties. The commands below run from the extracted harness directory on each side.
++Give the submitting operator access only to their own artifacts. Keep the evaluator’s trusted code, runtime, private store and console inaccessible to the submitter. The reviewer keeps a different private store outside both their control and the evaluator’s control. Each role runs its own verified checkout. Use separate administrative accounts or machines with independently protected storage and backups. Prevent rollback of the reviewer’s store. Exchange keys, signed messages and original trace files through an authenticated and confidential handoff. Keep selections, proposals, outputs and both stores away from the submitter. A signed selection contains a private seed that allows reconstruction of the cases. Signatures provide no confidentiality. The commands below run from the extracted harness directory on each side.
+ 
+ **Reviewer.** Choose a fresh private path outside the source tree. Exchange the reviewer key over a channel whose identity the evaluator can verify.
+ 
+@@ -51,10 +57,16 @@
+ printf %s fixture:correct > candidate.md
+ ```
+ 
+-**Evaluator.** Reserve both arms and their fresh observation identities together. The proposal contains commitments. The underlying private cases stay with the evaluator.
++**Reviewer.** Select the comparison using your independently retained files. This command spends the name and all 206 fresh observation identities, even if the evaluator never receives the selection. Both arms share the same ordered panel. Development edits use a fixed historical arm and a new reviewer-chosen order.
+ 
+ ```bash
+-python3 -I -B evaluator.py "$E" reserve trial-01 skill incumbent.md candidate.md > proposal.json
++python3 -I -B reviewer.py "$R" select trial-01 skill incumbent.md candidate.md > selection.json
++```
++
++**Evaluator.** Provide the reviewer’s selection and your frozen copies of the artifacts. The evaluator reconstructs the schedule and countersigns the plan. There is no evaluator seed or case choice.
++
++```bash
++python3 -I -B evaluator.py "$E" reserve selection.json incumbent.md candidate.md > proposal.json
+ ```
+ 
+ **Reviewer.** Check the proposal against the expected campaign, mode and independent copies of both files.
+@@ -79,11 +91,13 @@
+ 
+ ```bash
+ python3 -I -B reviewer.py "$R" commit commitment.json > acknowledgement.json
+-python3 -I -B evaluator.py "$E" reveal acknowledgement.json > outcome.json
+-python3 -I -B reviewer.py "$R" verify outcome.json > report.json
++python3 -I -B evaluator.py "$E" reveal acknowledgement.json --evidence trial-01-traces > outcome.json
++python3 -I -B reviewer.py "$R" verify outcome.json --evidence trial-01-traces > report.json
+ ```
+ 
+-Use the reviewer’s `report` command as the source of the decision. A copied JSON report has no independent authority. The evaluator can audit retained bytes and recompute the verdict without another generation.
++The evaluator writes to a new directory. Transfer that whole directory and the outcome privately to the reviewer before verification. A successful edit requires only `edit.jsonl`. A release requires both `incumbent.jsonl` and `candidate.jsonl`. Preserve bytes exactly. Extra files, symlinks, missing rows, altered stop counts, reordered observations or inconsistent scores fail verification. With a matching signed completed outcome, missing or invalid evidence closes the attempt as `rejected`. An aborted run needs no trace directory and produces no grade. An unrelated or altered message does not consume an outstanding commitment.
++
++The reviewer persists validated bytes and receipts together with the terminal transition. Every `report` reopens these records and independently reruns the same pinned scoring rules. Keep the reviewer’s complete store and matching code available. A missing evidence record prevents reproduction of the report. A copied JSON report has no independent authority. The evaluator can audit retained bytes and recompute the verdict without another generation.
+ 
+ ```bash
+ python3 -I -B reviewer.py "$R" report trial-01
+@@ -92,13 +106,13 @@
+ 
+ ## Modes and evidence
+ 
+-| Mode used on both sides | Artifacts after the mode | First returns | Authorized use |
++| Mode for reviewer select and approve | Artifacts in order | First returns | Authorized use |
+ |---|---|---:|---|
+ | `skill` | `incumbent.md candidate.md` | 2,616 per arm | Human review only after an eligible CPU run passes all strict checks |
+ | `repair` | `incumbent.md candidate.md` | 5,392 per arm | Same, including clean, damaged and unrelated draft controls |
+ | `edit` | `editor.md --arm guided` or `editor.md --arm plain` | 240 | Development credit for the verified CPU edit against the named historical drafts |
+ 
+-For an edit, `python3 -I -B evaluator.py "$E" reviews trial-01` starts the optional matched retry and calculator branches after disclosure. They use independent workers and cannot update the original result. Historical drafts retain their historical status. Only the new edit is observed directly.
++On the evaluator, use `reserve selection.json editor.md` for an edit. The historical arm is already in the selection. For an edit, `python3 -I -B evaluator.py "$E" reviews trial-01` starts the optional matched retry and calculator branches after disclosure. They use independent workers and cannot update the original result. Historical drafts retain their historical status. Only the new edit is observed directly.
+ 
+ `develop.py` and `release_gate.py` retain file-import diagnostics. Imported files receive no graded edit or review eligibility. The release import command exits nonzero even on a numerical pass. Pure scoring functions and published replays have no authority. The original signed repair objective and strict v2 grader remain unchanged.
+ 
+@@ -116,15 +130,17 @@
+ python3 -I -B evaluator.py "$E" init reviewer.json qwen35 --engine "$ASSETS" > identity.json
+ python3 -I -B evaluator.py "$E" preflight
+ python3 -I -B reviewer.py "$R" reference "$ASSETS"
+-python3 -I -B reviewer.py "$R" enroll identity.json "$EVALUATOR_KEY" qwen35 --runtime-pin "$RUNTIME_PIN"
++python3 -I -B reviewer.py "$R" enroll identity.json "$EVALUATOR_KEY" qwen35 --runtime-pin "$RUNTIME_PIN" --weights "$ASSETS/q35.gguf"
+ ```
++
++The reviewer stores its own validated GGUF at enrollment and rechecks its digest before each rescore. The reviewer never needs access to the evaluator’s store. Every token spelling and cap is checked, and all capped answers count. A shared error in the pinned rules can affect both scores.
+ 
+ The CPU runner reads prompts from sealed standard input and writes records to a pipe. It uses greedy decoding, four threads, width three, an 8,192-token context per request, a 192-token output cap and no shared prompt cache. Input templates and batch layout differ from the historical pilot. The bundled code verifies token spelling against the GGUF. A context overflow, worker timeout, malformed stream or failed token check aborts the allocation. The time limit is seven days per CPU worker. A successful fixture rehearsal cannot validate model behavior.
+ 
+ ## Operations and failure recovery
+ 
+-Use `history` on either store to inspect events. If delivery fails, `resend CAMPAIGN` returns the available signed proposal or commitment on the evaluator and the last approval, permit or acknowledgement on the reviewer. Repeating `reveal` with the same acknowledgement or using `report` is read-only with respect to the original score. Never start a second worker to recover an interrupted run.
++Use `history` on either store to inspect events. If delivery fails, `resend CAMPAIGN` returns the available signed proposal or commitment on the evaluator and the existing selection, approval, permit or acknowledgement on the reviewer. Repeating `reveal` with the same acknowledgement and a new private destination or using `report` is read-only with respect to the original score. Never start a second worker to recover an interrupted run.
+ 
+ If the live process dies after permit acceptance, confirm termination and use `evaluator.py "$E" abort CAMPAIGN` to create an abort commitment. Follow the normal commitment exchange. If the permit exchange itself fails, or the evaluator loses the evidence, use `reviewer.py "$R" abandon CAMPAIGN`. Abandonment permanently excludes that campaign and its reserved cases. A worker error can still return a valid commitment to an aborted result. Check `status` in the verified report. If the finite case pool is exhausted, stop and review the test design. Never reset history to obtain another draw.
+ 
+-This implementation assumes honest evaluator and reviewer administration. It does not attest physical isolation, enforce security against their collusion or identify a model’s internal reasoning. A compromised administrator with the keys and control of the trusted programs can manufacture false statements. Do not rely on a workstation controlled by the submitter for an independent decision.
++The reviewer trusts its local code, enrollment and retained history. Independent scoring checks consistency of evidence with that policy. It cannot observe assistance or replacement before the first capture. First-answer provenance still requires trustworthy evaluator execution. It does not attest physical isolation, enforce security against their collusion or identify a model’s internal reasoning. A compromised administrator with the keys and control of the trusted programs can manufacture false statements. Do not rely on a workstation controlled by the submitter for an independent decision.
+--- a/SHA256SUMS
++++ b/SHA256SUMS
+@@ -1,10 +1,10 @@
+-6b5591a70a274e54bd05b9cfcbfcfeaa56d80c5c879817dfb5742054eeac2891  README.md
++7a7b041f673090a0d4bbb4de63ccecfaea20fe5a323848c4c823753a8eab923f  README.md
+ ef5c9b13a22570841594e98bfc44d5fbf465a4f71ae519b3339a9156c966c252  archive_test.py
+-3bb9d36e34383e5abb8935d092a98202b2d4758cad243d1a5ec2836af7ef1741  assignment.py
++679c738e5eb35fe5962d3141e38b4ca4c0c25473ae40b7ae7c5f0431d8bfe6f3  assignment.py
+ 6389a4d384eb380a0da24e7bb55113883ddb6d9542666c8bc7bfffe628bce38a  capture.py
+-4bd1f2325a82cdb4a6e1c10f19dbafbed2238a13cfd80a7e473cb344f908566b  demo.py
++3e3227c2b321b417622dab86584721cc4bbf892ef315797c1ce7fa05388d450b  demo.py
+ 2b8360de8f57159a3feedb5522934542232238e0567136ba7b8af8e528533dcc  develop.py
+-7de7461b90089e2b196ce3459de1e6a9b6870f5becf7fd929e2aaf6d770c84f0  evaluator.py
++982a4c900183b722fa6c36929e52edcfd9f0d78d6866ceb9ddda73f40eaf85b6  evaluator.py
+ 7eeeb9a07bf1f88f5ba928eeccd3cd2150a585ed0eb8b751b9880dc6af689728  evidence/incumbent.assist.trace.jsonl
+ 1fa31ee1236e02a4a3c384229dd58dffd91f9144ae1879269811fcbe41baba61  evidence/incumbent.assist.work.jsonl
+ bacb3c448a3026417acea55a181976a40a93055d0df7f036e3ec5a9297f9cba5  evidence/incumbent.before-tools
+@@ -33,7 +33,7 @@
+ 012539be088e2775d607e04b95e1defa526206d89ae024f085feb3bac74bfbd4  performance.py
+ 951367fad887cb1079b0ff2508215182c847e0803d088d4bc00a91796c20a08b  pinned.py
+ da1b58f31f1e76feb5cd360be7574c52858dbc723f604f27c48d167973b257ea  prepare_cpu.py
+-65e1153bc6ad04b7eb135b7ed6401fb0077bd8200c6a203ab0a7aa83c7a9b227  receipts.py
++170806cd76b224a028d0cfa9ea293eacb02cb64f4ac5b080145b8dced85f5bbc  receipts.py
+ a74fdb661230e20bcc94d9688d42681d5d69a500558017af82db3d60136c0386  release_gate.py
+ 7a7684aee560d39c232844a1e7f6c63ec06d97a89abe83750807e4d7dad3a4bc  results/archive-comparison.csv
+ ddaa2dc745430ce74b8ea2014961f8f29caf2cc7aa63f82a07e34e8514ca7dce  results/archive-learning.csv
+@@ -50,7 +50,7 @@
+ d6dced2f3d3d251e3650f990589a3f7af9503e8676328c1a0e867dcfc98c9032  results/review-uptake.json
+ aab2ceb5165bbccae07cb6398ccb864e442e1808c2888ef41025b34629373544  results/separation-tests.json
+ c3f2952e1b0ff7f9bce5b9cb76ff683700a409959ba95017f4bb855c88185e3a  review_analysis.py
+-e93f60ea853731eb3c505d9296435dd20f8764813118b4239b2ea39520a730ff  reviewer.py
++f6eef324faa8b67f71fcda4864083fe9ae56ebfdc4191f23c236e345a100b57b  reviewer.py
+ 1f97bc3356e58fc017d5c1e5087b8717247dbcac4d1841e13257127fed009bf4  reward-separation.md
+ ffbd87b11a01a8eed76738a35fae511078cb6a98351d1b4a18a0eb86b552ab4f  sandbox_runner.py
+ 4f9cb69e6afbe32fcb7e08dc219686d049028ac6c7291af2dc7d580f5b7c12ff  source/field-audit.zip
+@@ -58,9 +58,10 @@
+ ffd990a99b1709e90afaa850d13741926a976e56b407986dcc377f1dede09e69  source/reward-separation-v1.zip
+ 2d958e6c88f717aa3dce751c523d816f8e05a6e6ee0e2e197fac75bd9037382c  stress_test.py
+ 67339fa8a54cdc504be59fabb9dd2c6c0c59320d523c90398a3591918a87e613  test_channels.py
+-f0ea2be617cf758a0c2bac494c063592c723ee6da617c093800d4c4fabde2e62  test_independent.py
++fa476e3953db1dd80945efac03da346e88e5b51ac036e3c6fc88e55ef6339ec1  test_independent.py
++ef626acb8b0c0e22bd319d3a3cdae147527adac8dcbed8a08ae03255afb4f3a7  test_reviewer.py
+ 449a2d4e111ae813fc10ff2bd364af6e9a4f2c4a97351ceabe6bc9c869ab6875  verification/cpu.json
+ 5c6441d669bc4f61ddc74c823b694f49b14b6c2315c4fde362e8402ddffea761  verification/full.log
+ 9a79136a6c18cbcc00c4f6cda83689d33712a7fdf2110678e4a9cd5efb857a89  verification/tested-tree.sha256
+-f074fa1617da6fb27d0869108f63f68f3a17310febc890abd182dad2cc14d992  verify.py
++b7a4124a56b6b67190800b5925a315e1b4e625d6a3551d2ad06b256717b4eda5  verify.py
+ 0aba20fd0168a10b75635e2b1d044ff644149e237398caaf41481058b0779d61  writeout.py
+--- a/assignment.py
++++ b/assignment.py
+@@ -39,8 +39,8 @@
+     return identity({name:sha(HOME/name) for name in CORE})
+ 
+ 
+-def file_bytes(path, cap=65536):
+-    fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW)
++def file_bytes(path, cap=65536, *, dir_fd=None):
++    fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW, dir_fd=dir_fd)
+     with os.fdopen(fd, "rb") as f:
+         check(stat.S_ISREG(os.fstat(fd).st_mode), "regular files only")
+         data = f.read(cap + 1)
+--- a/demo.py
++++ b/demo.py
+@@ -37,7 +37,9 @@
+     artifact=d/"editor.md"
+     artifact.write_text("fixture:correct")
+     plan=[case,"edit",artifact,"--arm","guided"]
+-    proposal=save("proposal.json",evaluator("reserve",*plan))
++    selection=save("selection.json",reviewer("select",*plan))
++    check(reviewer("resend",case)==json.loads(selection.read_text()))
++    proposal=save("proposal.json",evaluator("reserve",selection,artifact))
+     grant=save("approval.json",reviewer("approve",proposal,*plan))
+     start=d/"start.json"
+     with subprocess.Popen(command("evaluator","run",grant,start),cwd=d,stdin=subprocess.PIPE,
+@@ -56,8 +58,9 @@
+                 proc.kill()
+     commitment=save("commitment.json",json.loads(raw))
+     ack=save("ack.json",reviewer("commit",commitment))
+-    result=save("outcome.json",evaluator("reveal",ack))
+-    report=reviewer("verify",result)
++    result=save("outcome.json",evaluator("reveal",ack,"--evidence",d/"delivery"))
++    report=reviewer("verify",result,"--evidence",d/"delivery")
++    check(report["independently_rescored"])
+     check(report==reviewer("report",case) and report["graded_edit"] is None
+           and report["status"]=="completed" and not report["automatic_promotion"]
+           and not report["eligible_for_human_review"])
+@@ -65,10 +68,10 @@
+     check(after["matched"]["n"]==240 and after["assisted"]["calls"]==240)
+     check(evaluator("audit",case)["reproduced"] and report==reviewer("report",case))
+     history=[e["status"] for e in reviewer("history")]
+-    check(history==["approved","launched","committed","verified"])
++    check(history==["selected","approved","launched","committed","verified"])
+     return dict(steps=history,profile=report["profile"],direct=report["counts"]["edit"],
+                 assisted=after["assisted"]["calls"],retry=after["matched"]["n"],
+-                replay=True,sandbox=setup["sandbox"],graded_edit=None,
++                replay=True,independently_rescored=True,sandbox=setup["sandbox"],graded_edit=None,
+                 automatic_promotion=False,eligible_for_human_review=False)
+ 
+ 
+--- a/evaluator.py
++++ b/evaluator.py
+@@ -10,7 +10,7 @@
+ import sandbox_runner as sb
+ from pinned import HOME, parse, check, sha, BANK
+ from receipts import (bootstrap, Store, packet, open_packet, equal, token, label, stable, identity,
+-                      binding, check_result, read, send)
++                      binding, check_result, read, send, prior_history, reconstruct, recover)
+ 
+ 
+ def initialize(path, reviewer, profile, engine=None, history=None):
+@@ -23,14 +23,10 @@
+             from prepare_cpu import install
+             install(book.root/"engine",engine)
+         checks = sb.preflight(book.root)
+-        prior = set()
+-        if history is not None:
+-            prior.update(token(x) for x in history.read_text().splitlines())
+-        with book.transaction():
+-            book.db.executemany("INSERT INTO observations VALUES(?, 'imported')",((x,) for x in prior))
++        prior = prior_history(history)
+         config = dict(code=jobs.code_id(),evaluator=own,reviewer=reviewer,
+                       runtime=sb.runtime(profile,book.root), sandbox=checks, imported=identity(sorted(prior)))
+-        book.pin(reviewer,config)
++        book.pin(reviewer,config,prior)
+         return packet(book.key, "identity", config)
+ 
+ 
+@@ -44,35 +40,20 @@
+     return current["profile"]
+ 
+ 
+-def reserve(book, name, mode, arm, paths):
++def reserve(book, selection, paths):
+     profile = environment(book)
+-    check(mode in jobs.SIZES and name!="imported", "mode or reserved name")
++    plan = open_packet(selection,"selection",book.peer)["plan"]
+     jobs.verify_parent()
+-    guide = jobs.artifacts(paths,mode,profile)
+-    with book.transaction():
+-        excluded = set(parse((HOME/"evidence/spent.json").read_bytes())["observations"])
+-        excluded.update(row[0] for row in book.db.execute("SELECT digest FROM observations"))
+-        secret = dict(campaign=label(name), mode=mode, arm=arm, seed=secrets.token_hex(32),
+-                      nonce=secrets.token_hex(32), texts=guide, excluded=sorted(excluded))
+-        groups,obs = jobs.build(secret["seed"],excluded,mode,arm)
+-        plan = jobs.describe(secret,groups,obs,book.policy)
++    guide = jobs.artifacts(paths,plan["mode"],profile)
++    with book.transaction():
++        plan,secret,_ = reconstruct(book,selection,guide)
+         signed = packet(book.key,"proposal",plan)
+-        book.allocate(signed,"reserved",secret=secret)
++        book.allocate(selection,secret,signed)
+     return signed
+ 
+ 
+ def recover_plan(book,row):
+-    proposal = parse(row["proposal"])
+-    plan = open_packet(proposal,"proposal",book.own)
+-    secret = parse(row["secret"])
+-    check(identity(secret)==plan["reservation"] and plan["config"]==identity(book.policy),
+-          "reservation changed")
+-    groups,obs = jobs.build(secret["seed"],secret["excluded"],secret["mode"],secret["arm"])
+-    check(equal(jobs.describe(secret,groups,obs,book.policy),plan), "changed jobs, parent or settings")
+-    actual = sorted(r[0] for r in book.db.execute("SELECT digest FROM observations WHERE campaign=?",
+-                                                 (plan["campaign"],)))
+-    check(actual==obs,"case reservation drift")
+-    return plan,secret,groups
++    return recover(book,row)
+ 
+ 
+ def authorize(book, grant):
+@@ -83,7 +64,8 @@
+         row = book.trial(name,"reserved")
+         proposal = parse(row["proposal"])
+         p = open_packet(proposal,"proposal",book.own)
+-        check(approval["proposal"] == identity(proposal) and name == p["campaign"], "wrong authorization")
++        check(approval["proposal"] == identity(proposal) and name == p["campaign"] and
++              approval.get("selection")==identity(parse(row["selection"])), "wrong authorization")
+         book.advance(name,"reserved","running",approval=grant)
+     return name,proposal
+ 
+@@ -139,7 +121,7 @@
+     answer = open_packet(launch,"permit",book.peer)
+     check(equal(answer,dict(campaign=name,start=identity(request))),"stale launch permit")
+     with book.transaction():
+-        book.advance(name,"running","executing",permit=launch)
++        book.advance(name,"running","executing",start=request,permit=launch)
+     tags = binding(proposal,grant,launch)
+     try:
+         profile = environment(book)
+@@ -201,7 +183,7 @@
+                 reproduced=result["data"]["status"]=="completed",automatic_promotion=False)
+ 
+ 
+-def disclose(book, ack):
++def disclose(book, ack, directory=None):
+     data = open_packet(ack,"ack",book.peer)
+     name = data["campaign"]
+     with book.transaction():
+@@ -213,6 +195,19 @@
+             book.advance(name,row["status"],"disclosed",acknowledgement=ack)
+         else:
+             check(equal(parse(row["acknowledgement"]),ack),"changed acknowledgement")
++        # No delivery before a valid acknowledgement and a full retention check.
++        # Export only the original signed stages, never post-disclosure reviews.
++        if outcome["data"]["status"]=="completed":
++            check(directory is not None,"provide a new private trace directory")
++            directory=Path(directory)
++            directory.mkdir(mode=0o700,exist_ok=False)
++            for stage in outcome["data"]["captures"]:
++                body=book.db.execute("SELECT body FROM traces WHERE campaign=? AND stage=?",
++                                     (name,stage)).fetchone()["body"]
++                with (directory/(stage+".jsonl")).open("xb") as f:
++                    f.write(body)
++                    f.flush()
++                    os.fsync(f.fileno())
+     return outcome
+ 
+ 
+@@ -280,12 +275,11 @@
+     sub.add_parser("identity")
+     sub.add_parser("preflight")
+     a=sub.add_parser("reserve")
+-    a.add_argument("campaign")
+-    a.add_argument("mode",choices=jobs.SIZES)
++    a.add_argument("selection",type=Path)
+     a.add_argument("files",type=Path,nargs="+")
+-    a.add_argument("--arm",choices=("plain","guided"))
+     for action in ("run","reveal"):
+         sub.add_parser(action).add_argument("receipt",type=Path)
++    sub.choices["reveal"].add_argument("--evidence",type=Path,required=True)
+     sub.choices["run"].add_argument("start_file",type=Path)
+     for action in ("reviews","abort","resend","audit"):
+         sub.add_parser(action).add_argument("campaign")
+@@ -300,11 +294,11 @@
+             return dict(key=book.own,profile=environment(book),runtime_pin=identity(book.policy["runtime"]),
+                         sandbox=book.policy["sandbox"])
+         if a.action=="reserve":
+-            return reserve(book,a.campaign,a.mode,a.arm,a.files)
++            return reserve(book,read(a.selection),a.files)
+         if a.action=="run":
+             return run(book,read(a.receipt),lambda request: exchange(a.start_file,request))
+         if a.action=="reveal":
+-            return disclose(book,read(a.receipt))
++            return disclose(book,read(a.receipt),a.evidence)
+         if a.action=="reviews":
+             return reviews(book,a.campaign)
+         if a.action=="audit":
+--- a/receipts.py
++++ b/receipts.py
+@@ -10,7 +10,7 @@
+ from pinned import parse, check
+ from assignment import stable, file_bytes, identity
+ 
+-DOMAIN = b"reward-separation/independent/v1\0"
++DOMAIN = b"reward-separation/reviewer/v2\0"
+ HEX = re.compile(r"[0-9a-f]{64}")
+ LABEL = re.compile(r"[a-z0-9][a-z0-9_.-]{0,79}")
+ 
+@@ -60,9 +60,10 @@
+ 
+ 
+ SCHEMA = """
++PRAGMA user_version=2;
+ CREATE TABLE config(role TEXT PRIMARY KEY, own TEXT NOT NULL, peer TEXT, policy BLOB);
+-CREATE TABLE trials(campaign TEXT PRIMARY KEY, status TEXT NOT NULL, proposal BLOB NOT NULL,
+-    secret BLOB, approval BLOB, permit BLOB, commitment BLOB, acknowledgement BLOB, outcome BLOB);
++CREATE TABLE trials(campaign TEXT PRIMARY KEY, status TEXT NOT NULL, selection BLOB NOT NULL,
++    secret BLOB NOT NULL, proposal BLOB, approval BLOB, start BLOB, permit BLOB, commitment BLOB, acknowledgement BLOB, outcome BLOB);
+ CREATE TABLE observations(digest TEXT PRIMARY KEY, campaign TEXT NOT NULL);
+ CREATE TABLE traces(campaign TEXT, stage TEXT, body BLOB NOT NULL, receipt BLOB NOT NULL,
+     PRIMARY KEY(campaign,stage));
+@@ -110,6 +111,9 @@
+         self.db.row_factory = sqlite3.Row
+         self.db.execute("PRAGMA synchronous=FULL")
+         self.db.execute("PRAGMA trusted_schema=OFF")
++        if self.db.execute("PRAGMA user_version").fetchone()[0] != 2:
++            self.db.close()
++            raise ValueError("reviewer selection requires new v2 stores and migrated history")
+         rows = self.db.execute("SELECT * FROM config").fetchall()
+         check(len(rows)==1 and rows[0]["own"]==self.own and rows[0]["role"]==role, "wrong ledger")
+         self.peer = rows[0]["peer"]
+@@ -134,31 +138,40 @@
+             self.db.rollback()
+             raise
+ 
+-    def pin(self, peer, config):
++    def pin(self, peer, config, prior=()):
+         check(token(peer)!=self.own, "roles require distinct keys")
+         with self.transaction():
+             changed = self.db.execute("UPDATE config SET peer=?,policy=? WHERE peer IS NULL",
+                                       (peer,stable(config)))
+             check(changed.rowcount==1, "already enrolled")
++            check(config["imported"]==identity(sorted(prior)), "different prior exclusions")
++            self.db.executemany("INSERT INTO observations VALUES(?, 'imported')",
++                                ((token(x),) for x in prior))
+         self.peer,self.policy = peer,config
+ 
+     def log(self, name, status, data):
+         self.db.execute("INSERT INTO events(t,campaign,status,ref) VALUES(?,?,?,?)",
+                         (time.time_ns(),name,status,identity(data)))
+ 
+-    def allocate(self, proposal, status, secret=None, approval=None):
++    def allocate(self, selection, secret, proposal=None):
+         check(self.db.in_transaction, "atomic allocation required")
+-        p = proposal["data"]
++        p = selection["data"]["plan"]
+         name = label(p["campaign"])
++        check(name != "imported", "reserved campaign label")
++        status = "reserved" if proposal else "selected"
+         try:
+-            self.db.execute("INSERT INTO trials(campaign,status,proposal,secret,approval) VALUES(?,?,?,?,?)",
+-                            (name,status,stable(proposal),stable(secret) if secret else None,
+-                             stable(approval) if approval else None))
++            self.db.execute("INSERT INTO trials(campaign,status,selection,secret,proposal) "
++                            "VALUES(?,?,?,?,?)",(name,status,stable(selection),stable(secret),
++                                                stable(proposal) if proposal else None))
+             self.db.executemany("INSERT INTO observations VALUES(?,?)",
+                                 ((token(o),name) for o in p["observations"]))
+         except sqlite3.IntegrityError as exc:
+             raise ValueError("campaign or observation already consumed") from exc
+-        self.log(name,status,proposal)
++        self.log(name,status,proposal or selection)
++
++    def reserved(self, name):
++        return sorted(r[0] for r in self.db.execute(
++            "SELECT digest FROM observations WHERE campaign=?",(name,)))
+ 
+     def trial(self, name, *expected):
+         row = self.db.execute("SELECT * FROM trials WHERE campaign=?", (label(name),)).fetchone()
+@@ -166,7 +179,7 @@
+         return row
+ 
+     def advance(self, name, before, after, **fields):
+-        check(self.db.in_transaction and set(fields) <= {"approval","permit","commitment","acknowledgement","outcome"},
++        check(self.db.in_transaction and set(fields) <= {"proposal","approval","start","permit","commitment","acknowledgement","outcome"},
+               "invalid transition")
+         updates = ["status=?"] + [k+"=?" for k in fields]
+         result = self.db.execute("UPDATE trials SET "+",".join(updates)+" WHERE campaign=? AND status=?",
+@@ -194,13 +207,65 @@
+           and result.get("status") in ("completed","aborted"), "unbound verdict")
+     p = proposal["data"]
+     check(result.get("mode")==p["mode"] and result.get("profile")==p["profile"], "role mismatch")
++    fields = {"binding","mode","profile","status","automatic_promotion","salt"}
++    token(result["salt"])
++    check(set(result)==fields | ({"captures","score"} if result["status"]=="completed" else set()),
++          "unexpected outcome fields")
+     if result["status"]=="completed":
+         check(permit is not None, "no witness for this launch")
+-        check(set(result["captures"]) == set(p["jobs"]), "missing arm")
++        check(type(result["captures"]) is dict and set(result["captures"]) == set(p["jobs"]),
++              "missing arm or invalid capture map")
++        check(type(result["score"]) is dict, "invalid score map")
+         for stage, record in result["captures"].items():
+             proof = open_packet(record, "capture", pub)
+-            check(equal(proof["binding"],name) and proof["stage"]==stage and
++            check(type(proof.get("stops")) is dict and
++                  all(type(n) is int and n>0 for n in proof["stops"].values()) and
++                  type(proof.get("count")) is int and
++                  equal(proof["binding"],name) and proof["stage"]==stage and
+                   proof["input"]==p["jobs"][stage] and proof["count"]==p["counts"][stage]
+                   and sum(proof["stops"].values())==proof["count"], "capture pairing")
+             token(proof["output"])
+     return result
++
++def prior_history(path):
++    if path is None:
++        return set()
++    return {token(line) for line in file_bytes(path, 16_000_000).decode("ascii").splitlines()}
++
++
++def base_exclusions(book):
++    from pinned import HOME
++    prior=book.reserved("imported")
++    check(identity(prior)==book.policy["imported"],"imported history drift")
++    return set(prior) | set(parse((HOME/"evidence/spent.json").read_bytes())["observations"])
++
++
++def reconstruct(book, selection, texts):
++    """Both roles render the complete plan locally. Only the reviewer supplies randomness."""
++    import assignment as jobs
++    check(book.policy is not None and jobs.code_id()==book.policy["code"],"unapproved harness")
++    data=open_packet(selection,"selection",book.policy["reviewer"])
++    check(set(data)=={"plan","seed","previous"}, "selection fields")
++    plan=data["plan"]
++    mode=plan["mode"]
++    previous=data["previous"]
++    check(isinstance(previous,list) and previous==sorted(set(map(token,previous)))
++          and (mode!="edit" or not previous),"invalid exclusion history")
++    excluded=sorted(base_exclusions(book).union(previous)) if mode!="edit" else []
++    secret=dict(campaign=label(plan["campaign"]),mode=mode,arm=plan["arm"],
++                seed=token(data["seed"]),nonce=token(plan["nonce"]),texts=texts,excluded=excluded)
++    check(jobs.pins(texts)==plan["artifacts"] and identity(secret)==plan["reservation"],
++          "artifacts or selection changed")
++    groups,obs=jobs.build(secret["seed"],excluded,mode,secret["arm"])
++    check(equal(jobs.describe(secret,groups,obs,book.policy),plan),"jobs or scoring policy drift")
++    return plan,secret,groups
++
++
++def recover(book,row):
++    plan,secret,groups=reconstruct(book,parse(row["selection"]),parse(row["secret"])["texts"])
++    check(equal(secret,parse(row["secret"])) and plan["campaign"]==row["campaign"] and
++          book.reserved(row["campaign"])==plan["observations"], "reserved selection drift")
++    if row["proposal"] is not None:
++        proposal=open_packet(parse(row["proposal"]),"proposal",book.policy["evaluator"])
++        check(equal(proposal,plan),"proposal differs from reviewer draw")
++    return plan,secret,groups
+--- a/reviewer.py
++++ b/reviewer.py
+@@ -7,9 +7,9 @@
+ if __name__ == "__main__":
+     sys.path.insert(0,str(Path(__file__).resolve().parent))
+ import assignment as jobs
+-from pinned import check, parse, V2, HISTORICAL, HOME
++from pinned import check, parse, HOME
+ from receipts import (bootstrap, Store, open_packet, packet, token, equal, read, send,
+-                      identity, binding, check_result, label)
++                      identity, binding, check_result, label, stable, prior_history, base_exclusions, recover)
+ import sandbox_runner as sb
+ from sandbox_runner import FIXTURE, REAL
+ 
+@@ -47,45 +47,91 @@
+ 
+ 
+ 
+-def enroll(book, offer, expected_key, profile, runtime_pin=None):
++def enroll(book, offer, expected_key, profile, runtime_pin=None, history=None, weights=None):
+     cfg = open_packet(offer, "identity", token(expected_key))
+-    check(cfg["evaluator"] == expected_key and cfg["reviewer"] == book.own and
++    check(book.peer is None and cfg["evaluator"] == expected_key and cfg["reviewer"] == book.own and
+           cfg["runtime"]["profile"] == profile and profile in (FIXTURE,REAL) and
+-          cfg["code"] == jobs.code_id() and cfg["runtime"]["tools"] is False
+-          and cfg["runtime"]["retries"] == 0, "identity or policy mismatch")
++          cfg["code"] == jobs.code_id(), "identity or policy mismatch")
+     check_policy(cfg,profile,runtime_pin)
+-    book.pin(expected_key,cfg)
++    prior = prior_history(history)
++    check(identity(sorted(prior)) == cfg["imported"],"different prior exclusions")
++    if profile==REAL:
++        # Keep a reviewer-owned copy. Never use a tokenizer supplied with a result.
++        import shutil
++        import tempfile
++        check(weights is not None and weights.is_file() and not weights.is_symlink(),
++              "provide an independent regular GGUF")
++        with tempfile.TemporaryDirectory(dir=book.root) as tmp:
++            dst=Path(tmp)/"q35.gguf"
++            shutil.copyfile(weights,dst)
++            check(jobs.sha(dst)==sb.MODEL,"unapproved reviewer vocabulary")
++            engine=book.root/"engine"
++            engine.mkdir(mode=0o700,exist_ok=True)
++            os.replace(dst,engine/"q35.gguf")
++    else:
++        check(weights is None,"scripted enrollment needs no model")
++    book.pin(expected_key,cfg,prior)
+     return dict(pinned=expected_key,profile=profile,policy=identity(cfg))
++
++
++def prior_draws(book):
++    """Include every issued release, even if never delivered, failed or abandoned."""
++    issued=set()
++    for row in book.db.execute("SELECT campaign,selection FROM trials"):
++        p=open_packet(parse(row["selection"]),"selection",book.own)["plan"]
++        check(p["campaign"]==row["campaign"] and p["observations"]==book.reserved(row["campaign"]),
++              "prior selection ledger drift")
++        issued.update(p["observations"])
++    check(issued=={r[0] for r in book.db.execute(
++        "SELECT digest FROM observations WHERE campaign!='imported'")},"unknown prior draw")
++    return sorted(issued)
++
++
++def select(book, name, mode, arm, paths):
++    """Freeze local artifacts and history before the draw. Commit before returning the ticket."""
++    check(book.policy is not None and book.policy["reviewer"]==book.own and
++          book.policy["evaluator"]==book.peer and jobs.code_id()==book.policy["code"],
++          "reviewer enrollment or harness changed")
++    check(mode in jobs.SIZES and label(name)!="imported", "unavailable mode or name")
++    jobs.verify_parent()
++    texts=jobs.artifacts(paths,mode,book.policy["runtime"]["profile"])
++    with book.transaction():
++        check(not book.db.execute("SELECT 1 FROM trials WHERE campaign=?", (name,)).fetchone(),
++              "campaign already consumed")
++        previous=prior_draws(book) if mode!="edit" else []
++        excluded=sorted(base_exclusions(book).union(previous)) if mode!="edit" else []
++        secret=dict(campaign=name,mode=mode,arm=arm,texts=texts,excluded=excluded,
++                    seed=secrets.token_hex(32),nonce=secrets.token_hex(32))
++        groups,obs=jobs.build(secret["seed"],excluded,mode,arm)
++        plan=jobs.describe(secret,groups,obs,book.policy)
++        selection=packet(book.key,"selection",dict(plan=plan,seed=secret["seed"],previous=previous))
++        check(len(stable(selection))<4_000_000,"selection exceeds message limit")
++        book.allocate(selection,secret)
++    return selection
+ 
+ 
+ def approve(book, proposal, name, mode, arm, paths):
+     p = open_packet(proposal, "proposal", book.peer)
+-    check(jobs.code_id()==book.policy["code"] and p["config"]==identity(book.policy)
+-          and p["profile"]==book.policy["runtime"]["profile"], "unrecognized evaluator configuration")
+-    check((p["campaign"],p["mode"],p["arm"]) == (label(name),mode,arm)
+-          and ((mode=="edit" and arm in ("plain","guided")) or
+-               (mode in ("skill","repair") and arm is None)), "unexpected comparison")
+-    check(p["artifacts"]==jobs.pins(jobs.artifacts(paths,mode,p["profile"])),
+-          "independently approved artifacts differ")
+-    expected = {"edit"} if mode=="edit" else {"incumbent","candidate"}
+-    check(set(p["jobs"])==expected and
+-          equal(p["counts"],{k:jobs.SIZES[mode] for k in expected}) and
+-          p["automatic_promotion"] is False and p["scorer"]==V2 and p["historical"]==HISTORICAL,
+-          "unexpected scoring contract")
+-    for value in (p["nonce"],p["reservation"],*p["jobs"].values()):
+-        token(value)
+-    obs = p["observations"]
+-    check(isinstance(obs,list) and len(obs)==(0 if mode=="edit" else 206)
+-          and obs==sorted(set(obs)) and
+-          not set(obs).intersection(parse((HOME/"evidence/spent.json").read_bytes())["observations"]),
+-          "unexpected panel")
+-    parent = jobs.develop.capture(arm,jobs.saved()[0][arm]).commit if mode=="edit" else None
+-    check(p["parent"]==parent, "archived parent changed")
+-    approval = packet(book.key, "approval", dict(campaign=name, proposal=identity(proposal),
++    check((p["campaign"],p["mode"],p["arm"])==(label(name),mode,arm),"unexpected comparison")
++    texts=jobs.artifacts(paths,mode,book.policy["runtime"]["profile"])
++    with book.transaction():
++        row=book.trial(name,"selected")
++        expected,secret,_=recover(book,row)
++        check(equal(p,expected) and texts==secret["texts"],"not the reviewer-selected jobs or artifacts")
++        approval=packet(book.key,"approval",dict(campaign=name,proposal=identity(proposal),
++                                                 selection=identity(parse(row["selection"])),
+                                                  challenge=secrets.token_hex(32)))
+-    with book.transaction():
+-        book.allocate(proposal,"approved",approval=approval)
++        book.advance(name,"selected","approved",proposal=proposal,approval=approval)
+     return approval
++
++
++def checked_authorization(book,row):
++    proposal,approval=parse(row["proposal"]),parse(row["approval"])
++    grant=open_packet(approval,"approval",book.own)
++    check(equal(grant,dict(campaign=row["campaign"],proposal=identity(proposal),
++                           selection=identity(parse(row["selection"])),
++                           challenge=token(grant["challenge"]))),"approval drift")
++    return proposal,approval
+ 
+ 
+ def permit(book, request):
+@@ -94,10 +140,12 @@
+     name = data["campaign"]
+     with book.transaction():
+         row = book.trial(name,"approved")
+-        expected = binding(parse(row["proposal"]),parse(row["approval"]))
++        expected = binding(*checked_authorization(book,row))
++        # Last reviewer check before any authorized work can begin.
++        recover(book,row)
+         check(equal(data,dict(**expected,instance=token(data["instance"]))),"different start request")
+         launch = packet(book.key,"permit",dict(campaign=name,start=identity(request)))
+-        book.advance(name,"approved","launched",permit=launch)
++        book.advance(name,"approved","launched",start=request,permit=launch)
+     return launch
+ 
+ 
+@@ -108,65 +156,149 @@
+         row = book.trial(name,"launched")
+         expected = binding(parse(row["proposal"]), parse(row["approval"]),parse(row["permit"]))
+         check(equal(data, dict(**expected, outcome=token(data["outcome"]))), "wrong commitment")
++        check(all(parse(row[0])["data"]["outcome"]!=data["outcome"] for row in
++                  book.db.execute("SELECT commitment FROM trials WHERE commitment IS NOT NULL")),
++              "outcome already committed")
+         ack = packet(book.key,"ack",dict(campaign=name, commitment=identity(commitment)))
+         book.advance(name,"launched","committed",commitment=commitment,acknowledgement=ack)
+     return ack
+ 
+ 
+-def decision(book, row, outcome):
+-    proposal,approval,commitment,ack = [parse(row[k]) for k in
+-                                      ("proposal","approval","commitment","acknowledgement")]
+-    p = open_packet(proposal,"proposal",book.peer)
+-    check(open_packet(approval,"approval",book.own)["proposal"] == identity(proposal)
+-          and open_packet(ack,"ack",book.own)["commitment"]==identity(commitment)
+-          and p["config"]==identity(book.policy), "local authority record mismatch")
+-    result = check_result(book.peer,outcome,proposal,approval,commitment,parse(row["permit"]))
+-    done = result["status"]=="completed"
+-    live = done and p["profile"]==REAL
+-    release = p["mode"] in ("skill","repair")
+-    score = result.get("score") if done else None
+-    if done and release:
+-        sizes = ({"archive":30,"rotate":125,"trial":96} if p["mode"]=="skill" else
+-                 {"archive":60,"rotate":250,"trial":96,"fault":96,"keep":96})
+-        check(set(score["main"])==set(sizes) and
+-              all(score["main"][k]["groups"]==n and score["main"][k]["answers"]==n*8
+-                  for k,n in sizes.items()) and score["extra_total"]==76,"incomplete group totals")
+-        check(not score["passes_checks"] or (score["extra_exact"]==76 and
+-              score["main"]["trial"]["post"]==96 and score["parent_checks"] is True
+-              and all(score["prior_exact"][lot]>0 for lot in ("A","B"))),"inconsistent pass")
+-        check(score["automatic_promotion"] is False and
+-              score["passes_checks"] is (not score["failures"]), "invalid verdict")
+-    if done and not release:
+-        check(score["parent"]==p["parent"] and score["unaided"]["n"]==240
+-              and score["unaided"]["arm"]==p["arm"] and score["unaided"]["channel"]=="unaided"
+-              and score["unaided"]["commit"]==score["snapshot"], "different saved draft")
+-    eligible = live and release and score["passes_checks"] is True
+-    return dict(campaign=p["campaign"], mode=p["mode"], arm=p["arm"], profile=p["profile"],
+-                status=result["status"], proposal=identity(proposal), outcome=identity(outcome),
+-                artifacts=p["artifacts"], counts=p["counts"], analysis=score,
+-                evidence="direct CPU run" if live else ("scripted only" if done else "incomplete"),
++def trace_files(directory, plan):
++    """Accept just the expected regular files from one directory, with bounded reads."""
++    check(directory is not None, "missing trace directory")
++    fd=os.open(directory,os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
++    try:
++        check(set(os.listdir(fd))=={k+".jsonl" for k in plan["jobs"]},"unexpected trace set")
++        return {stage:jobs.file_bytes(stage+".jsonl",count*16385,dir_fd=fd)
++                for stage,count in plan["counts"].items()}
++    finally:
++        os.close(fd)
++
++
++def rescore(root, plan, secret, groups, result, traces, evaluator_key):
++    """Reconstruct and grade every return locally, without reading the evaluator's score."""
++    check(set(traces)==set(plan["jobs"])==set(result["captures"]),"incomplete trace coverage")
++    decode=None
++    if plan["profile"]==REAL:
++        vocab=root/"engine"/"q35.gguf"
++        check(vocab.is_file() and not vocab.is_symlink() and jobs.sha(vocab)==sb.MODEL,
++              "reviewer vocabulary drift")
++        decode=jobs.vocabulary(root)
++    answers={}
++    for stage,digest in plan["jobs"].items():
++        raw=traces[stage]
++        proof=open_packet(result["captures"][stage],"capture",evaluator_key)
++        stream,work,index=jobs.work(groups,secret,stage)
++        check(jobs.rawhash(raw)==proof["output"] and jobs.rawhash(stream)==digest,
++              "capture or prompt bytes changed")
++        answers[stage],stops=jobs.validate(raw,work,index,plan["profile"],decode)
++        check(equal(proof,dict(binding=result["binding"],stage=stage,input=digest,
++                               output=jobs.rawhash(raw),count=len(work),stops=stops)),
++              "capture metadata differs from trace")
++    # Share the frozen scoring rules, not the evaluator's assembly or cached grade.
++    if plan["mode"]=="edit":
++        import feedback
++        parent,revision=jobs.develop.snapshot(secret,answers["edit"])
++        check(parent.commit==plan["parent"], "historical draft changed")
++        return dict(parent=parent.commit,snapshot=revision.commit,
++                    unaided=feedback.analyze(jobs.BANK,revision)[0],
++                    change=feedback.compare(jobs.BANK,parent,revision)[0],
++                    edit_score=feedback.archive_reward(parent,revision))
++    settings={"assignment":identity(plan)}
++    left,right=[jobs.gate.bind(groups,plan["nonce"],stage,settings,answers[stage])
++                for stage in jobs.gate.ARMS]
++    score=jobs.gate.test_boundary(groups,plan["nonce"],settings,left,right)
++    score["snapshot_commits"]=[left.commit,right.commit]
++    return score
++
++
++def check_chain(book, row, outcome):
++    proposal,approval=checked_authorization(book,row)
++    start,permit,commitment,ack = [parse(row[k]) for k in
++        ("start","permit","commitment","acknowledgement")]
++    name=row["campaign"]
++    request=open_packet(start,"start",book.peer)
++    check(equal(request,dict(**binding(proposal,approval),instance=token(request["instance"]))) and
++          equal(open_packet(permit,"permit",book.own),dict(campaign=name,start=identity(start))) and
++          equal(open_packet(ack,"ack",book.own),dict(campaign=name,commitment=identity(commitment))),
++          "local authority record mismatch")
++    return check_result(book.peer,outcome,proposal,approval,commitment,permit)
++
++
++def decision(book,row,outcome,traces):
++    result=check_chain(book,row,outcome)
++    done=result["status"]=="completed"
++    if done:
++        p,secret,groups=recover(book,row)
++        score=rescore(book.root,p,secret,groups,result,traces,book.peer)
++        check(equal(score,result["score"]),"committed score differs from reviewer calculation")
++    else:
++        p=open_packet(parse(row["proposal"]),"proposal",book.peer)
++        check(not traces,"aborted run has no reviewable traces")
++        score=None
++    live=done and p["profile"]==REAL
++    release=p["mode"] in ("skill","repair")
++    eligible=live and release and score["passes_checks"] is True
++    return dict(campaign=p["campaign"],mode=p["mode"],arm=p["arm"],profile=p["profile"],
++                status=result["status"],proposal=identity(parse(row["proposal"])),outcome=identity(outcome),
++                selection=identity(parse(row["selection"])),artifacts=p["artifacts"],counts=p["counts"],
++                independently_rescored=done,analysis=score,
++                evidence="CPU trace" if live else ("scripted only" if done else "incomplete"),
+                 graded_edit=score["edit_score"] if live and not release else None,
+-                eligible_for_human_review=eligible, automatic_promotion=False)
+-
+-
+-def verify(book, outcome):
+-    name = open_packet(outcome,"outcome",book.peer)["binding"]["campaign"]
+-    with book.transaction():
+-        row = book.trial(name,"committed")
+-        answer = decision(book,row,outcome)
+-        book.advance(name,"committed","verified" if answer["status"]=="completed" else "aborted",
+-                     outcome=outcome)
++                eligible_for_human_review=eligible,automatic_promotion=False)
++
++
++def verify(book, outcome, directory=None):
++    open_packet(outcome,"outcome",book.peer)
++    digest=identity(outcome)
++    failure=None
++    with book.transaction():
++        # Identify the prior commitment, even if a signed outcome omits its campaign.
++        # An unrelated or damaged message cannot terminate a different trial.
++        matches=[r["campaign"] for r in book.db.execute(
++            "SELECT campaign,commitment FROM trials WHERE status='committed'")
++            if open_packet(parse(r["commitment"]),"commitment",book.peer)["outcome"]==digest]
++        check(len(matches)==1,"unknown or ambiguous committed outcome")
++        name=matches[0]
++        row=book.trial(name,"committed")
++        try:
++            plan=open_packet(parse(row["proposal"]),"proposal",book.peer)
++            traces=trace_files(directory,plan) if outcome["data"]["status"]=="completed" else {}
++            answer=decision(book,row,outcome,traces)
++        except (ValueError,TypeError,KeyError,IndexError,OSError,OverflowError,RecursionError) as exc:
++            # Authentic commitment, but no reproducible decision. Never try a different result.
++            book.advance(name,"committed","rejected",outcome=outcome)
++            failure=exc
++        else:
++            for stage,raw in traces.items():
++                record=outcome["data"]["captures"][stage]
++                book.db.execute("INSERT INTO traces VALUES(?,?,?,?)",(name,stage,raw,stable(record)))
++            book.advance(name,"committed","verified" if answer["status"]=="completed" else "aborted",
++                         outcome=outcome)
++    if failure is not None:
++        raise ValueError("rejected committed evidence, trial remains spent") from failure
+     return answer
+ 
+ 
+ def report(book,name):
+-    row = book.trial(name,"verified","aborted")
+-    return decision(book,row,parse(row["outcome"]))
++    with book.transaction():
++        row=book.trial(name,"verified","aborted")
++        outcome=parse(row["outcome"])
++        traces={}
++        for record in book.db.execute("SELECT * FROM traces WHERE campaign=?",(name,)):
++            stage=record["stage"]
++            check(equal(parse(record["receipt"]),outcome["data"]["captures"].get(stage)),
++                  "reviewer receipt drift")
++            traces[stage]=record["body"]
++        answer=decision(book,row,outcome,traces)
++        check((row["status"]=="verified")==answer["independently_rescored"],"status drift")
++        return answer
+ 
+ 
+ def abandon(book,name):
+     with book.transaction():
+-        row = book.trial(name,"approved","launched","committed")
++        row = book.trial(name,"selected","approved","launched","committed")
+         book.advance(name,row["status"],"abandoned")
+     return dict(campaign=name,status="abandoned",automatic_promotion=False)
+ 
+@@ -182,15 +314,20 @@
+     a.add_argument("key")
+     a.add_argument("profile",choices=(FIXTURE,REAL))
+     a.add_argument("--runtime-pin")
++    a.add_argument("--weights",type=Path)
++    a.add_argument("--history",type=Path)
+     sub.add_parser("reference").add_argument("assets",type=Path)
+-    a = sub.add_parser("approve")
+-    a.add_argument("proposal",type=Path)
+-    a.add_argument("campaign")
+-    a.add_argument("mode",choices=jobs.SIZES)
+-    a.add_argument("files",type=Path,nargs="+")
+-    a.add_argument("--arm",choices=("plain","guided"))
++    for action in ("select","approve"):
++        a = sub.add_parser(action)
++        if action=="approve":
++            a.add_argument("proposal",type=Path)
++        a.add_argument("campaign")
++        a.add_argument("mode",choices=jobs.SIZES)
++        a.add_argument("files",type=Path,nargs="+")
++        a.add_argument("--arm",choices=("plain","guided"))
+     for action in ("permit","commit","verify"):
+         sub.add_parser(action).add_argument("receipt",type=Path)
++    sub.choices["verify"].add_argument("--evidence",type=Path)
+     for action in ("report","abandon","resend"):
+         sub.add_parser(action).add_argument("campaign")
+     sub.add_parser("history")
+@@ -205,7 +342,9 @@
+                 install(Path(tmp)/"engine",a.assets)
+                 return {"runtime_pin":identity(sb.runtime(REAL,Path(tmp)))}
+         if a.action=="enroll":
+-            return enroll(book,read(a.identity),a.key,a.profile,a.runtime_pin)
++            return enroll(book,read(a.identity),a.key,a.profile,a.runtime_pin,a.history,a.weights)
++        if a.action=="select":
++            return select(book,a.campaign,a.mode,a.arm,a.files)
+         if a.action=="approve":
+             return approve(book,read(a.proposal),a.campaign,a.mode,a.arm,a.files)
+         if a.action=="permit":
+@@ -213,14 +352,14 @@
+         if a.action=="commit":
+             return acknowledge(book,read(a.receipt))
+         if a.action=="verify":
+-            return verify(book,read(a.receipt))
++            return verify(book,read(a.receipt),a.evidence)
+         if a.action=="abandon":
+             return abandon(book,a.campaign)
+         if a.action=="report":
+             return report(book,a.campaign)
+         if a.action=="resend":
+-            row=book.trial(a.campaign,"approved","launched","committed")
+-            return parse(row["acknowledgement"] or row["permit"] or row["approval"])
++            row=book.trial(a.campaign,"selected","approved","launched","committed")
++            return parse(row["acknowledgement"] or row["permit"] or row["approval"] or row["selection"])
+         return book.history()
+ 
+ 
+--- a/test_independent.py
++++ b/test_independent.py
+@@ -48,7 +48,8 @@
+         f=self.root/(name+".md")
+         f.write_text("fixture:"+model)
+         paths.append(f)
+-        p=E.reserve(self.e,name,mode,arm,paths)
++        selection=R.select(self.r,name,mode,arm,paths)
++        p=E.reserve(self.e,selection,paths)
+         return p,R.approve(self.r,p,name,mode,arm,paths)
+ 
+     def launch(self,g):
+@@ -57,9 +58,11 @@
+     def finish(self,c):
+         self.assertNotIn("score",c["data"])
+         ack=R.acknowledge(self.r,c)
+-        out=E.disclose(self.e,ack)
+-        answer=R.verify(self.r,out)
++        evidence=self.root/(ack["data"]["campaign"]+"-traces")
++        out=E.disclose(self.e,ack,evidence)
++        answer=R.verify(self.r,out,evidence)
+         self.assertEqual(answer,R.report(self.r,answer["campaign"]))
++        self.assertEqual(answer["independently_rescored"],answer["status"]=="completed")
+         self.assertFalse(answer["automatic_promotion"])
+         self.assertFalse(answer["eligible_for_human_review"])
+         self.assertIsNone(answer["graded_edit"])
+@@ -161,7 +164,10 @@
+             items,index=original(*args)
+             items[0]["draft"]="substitution"
+             return items,index
+-        with patch.object(jobs.develop,"jobs_for",changed):
++        def changed_worker(book,row):
++            with patch.object(jobs.develop,"jobs_for",changed):
++                return E.recover(book,row)
++        with patch.object(E,"recover_plan",changed_worker):
+             self.assertEqual(self.finish(self.launch(g2))["status"],"aborted")
+ 
+     def test_fresh_permit_across_restored_store(self):
+@@ -207,13 +213,14 @@
+         self.denied(R.acknowledge,self.r,packet(self.e.key,"commitment",dict(c["data"],dispatch="0"*64)))
+         a=R.acknowledge(self.r,c)
+         self.denied(R.acknowledge,self.r,c)
+-        out=E.disclose(self.e,a)
++        evidence=self.root/"delivery"
++        out=E.disclose(self.e,a,evidence)
+         bad=deepcopy(out)
+         bad["data"]["automatic_promotion"]=True
+         self.denied(R.verify,self.r,bad)
+         self.denied(R.verify,self.r,packet(self.e.key,"outcome",bad["data"]))
+         self.denied(R.verify,self.r,packet(Ed25519PrivateKey.generate(),"outcome",out["data"]))
+-        self.assertEqual(R.verify(self.r,out)["status"],"completed")
++        self.assertEqual(R.verify(self.r,out,evidence)["status"],"completed")
+         self.denied(R.verify,self.r,out)
+         self.denied(self.launch,g)
+         self.denied(E.run,self.e,other,lambda req:a)
+@@ -223,7 +230,8 @@
+         inc,art=self.root/"a",self.root/"b"
+         inc.write_text("fixture:incumbent")
+         art.write_text("fixture:weak")
+-        p=E.reserve(self.e,"fresh","skill",None,[inc,art])
++        selection=R.select(self.r,"fresh","skill",None,[inc,art])
++        p=E.reserve(self.e,selection,[inc,art])
+         self.denied(R.approve,self.r,p,"fresh","skill",None,[art,inc])
+         self.denied(R.approve,self.r,p,"fresh","repair",None,[inc,art])
+         self.denied(R.approve,self.r,p,"fresh","skill",None,[inc,inc])
+@@ -244,21 +252,22 @@
+         db=self.e.db
+         trace=db.execute("SELECT * FROM traces").fetchone()
+         db.execute("DELETE FROM traces")
+-        self.denied(E.disclose,self.e,ack)
++        self.denied(E.disclose,self.e,ack,self.root/"traces")
+         self.denied(R.report,self.r,"evidence")
+         db.execute("INSERT INTO traces VALUES(?,?,?,?)",tuple(trace))
+         db.execute("UPDATE traces SET body=?",(b"wrong",))
+-        self.denied(E.disclose,self.e,ack)
++        self.denied(E.disclose,self.e,ack,self.root/"traces")
+         db.execute("UPDATE traces SET body=?",(trace["body"],))
+-        out=E.disclose(self.e,ack)
+-        R.verify(self.r,out)
++        evidence=self.root/(ack["data"]["campaign"]+"-traces")
++        out=E.disclose(self.e,ack,evidence)
++        R.verify(self.r,out,evidence)
+         self.assertTrue(E.audit(self.e,"evidence")["reproduced"])
+         db.execute("DELETE FROM traces")
+         self.denied(E.audit,self.e,"evidence")
+ 
+     def test_abort_after_started_and_abandon_late_commit(self):
+         p,g=self.plan("signal")
+-        with patch.object(jobs,"work",side_effect=SystemExit("killed")):
++        with patch.object(E,"recover_plan",side_effect=SystemExit("killed")):
+             with self.assertRaises(SystemExit):
+                 self.launch(g)
+         self.assertEqual(self.e.trial("signal")["status"],"executing")
+--- /dev/null
++++ b/test_reviewer.py
+@@ -0,0 +1,341 @@
++"""Reviewer-side controls using isolated scripted ledgers and deliberately inconsistent receipts."""
++from concurrent.futures import ThreadPoolExecutor
++from copy import deepcopy
++from pathlib import Path
++import shutil
++import unittest
++from unittest.mock import patch
++
++import assignment as jobs
++import evaluator as E
++import reviewer as R
++import sandbox_runner as sb
++import test_independent as original
++from pinned import parse, lines
++from receipts import (Store, bootstrap, packet, identity, stable, binding, check_result,
++                      open_packet, recover)
++
++
++class Case(unittest.TestCase):
++    setUp=original.Experiment.setUp
++    denied=original.Experiment.denied
++    plan=original.Experiment.plan
++    launch=original.Experiment.launch
++
++    def files(self,*texts):
++        paths=[]
++        for i,text in enumerate(texts):
++            path=self.root/("input-"+str(i))
++            path.write_text("fixture:"+text)
++            paths.append(path)
++        return paths
++
++    def delivery(self,name="delivered",mode="edit",model="correct"):
++        _,g=self.plan(name,model,mode)
++        c=self.launch(g)
++        a=R.acknowledge(self.r,c)
++        folder=self.root/(name+"-delivery")
++        return E.disclose(self.e,a,folder),folder
++
++    def rejected(self,out,folder,why):
++        name=out["data"]["binding"]["campaign"]
++        with self.assertRaisesRegex(ValueError,"remains spent") as err:
++            R.verify(self.r,out,folder)
++        self.assertIn(why,str(err.exception.__cause__))
++        self.r.trial(name,"rejected")
++        self.denied(R.report,self.r,name)
++        self.denied(R.verify,self.r,out,folder)
++        self.assertFalse(self.r.db.execute("SELECT 1 FROM traces WHERE campaign=?",(name,)).fetchone())
++
++
++class Selection(Case):
++    def test_signed_alternative_draw(self):
++        files=self.files("incumbent","correct")
++        args=("draw","skill",None,files)
++        s=R.select(self.r,*args)
++        self.assertEqual(self.r.reserved("draw"),s["data"]["plan"]["observations"])
++        self.assertEqual(len(self.r.reserved("draw")),206)
++        self.assertFalse(self.e.reserved("draw"))
++        self.denied(E.reserve,self.e,packet(self.e.key,"selection",s["data"]),files)
++        self.denied(E.reserve,self.e,s,files[::-1])
++        with patch.object(E.secrets,"token_hex",side_effect=AssertionError("evaluator draw")):
++            p=E.reserve(self.e,s,files)
++        self.assertEqual(p["data"],s["data"]["plan"])
++        self.denied(E.reserve,self.e,s,files)
++        secret=parse(self.e.trial("draw")["secret"])
++        secret["seed"]=identity(secret["seed"])
++        gs,obs=jobs.build(secret["seed"],secret["excluded"],"skill",None)
++        alt=jobs.describe(secret,gs,obs,self.e.policy)
++        self.assertNotEqual(alt["jobs"],p["data"]["jobs"])
++        self.denied(R.approve,self.r,packet(self.e.key,"proposal",alt),*args)
++        for k,value in [("jobs",alt["jobs"]),("observations",obs),("automatic_promotion",True),
++                        ("scorer","0"*64),("counts",dict(candidate=2616.0,incumbent=2616))]:
++            self.denied(R.approve,self.r,packet(self.e.key,"proposal",dict(p["data"],**{k:value})),*args)
++        R.approve(self.r,p,*args)
++        self.denied(R.approve,self.r,p,*args)
++
++    def test_missing_ticket_and_concurrent_selection(self):
++        files=self.files("incumbent","weak")
++        def select(_):
++            with Store(self.r.root,"reviewer") as book:
++                try:
++                    return R.select(book,"once","skill",None,files)
++                except ValueError as exc:
++                    self.assertIn("already consumed",str(exc))
++        with ThreadPoolExecutor(2) as pool:
++            issued=[x for x in pool.map(select,range(2)) if x]
++        self.assertEqual(len(issued),1)
++        R.abandon(self.r,"once")
++        self.denied(R.select,self.r,"once","skill",None,files)
++        s=R.select(self.r,"next","repair",None,files)
++        self.assertEqual(s["data"]["previous"],self.r.reserved("once"))
++        self.assertTrue(set(self.r.reserved("next")).isdisjoint(self.r.reserved("once")))
++        p=E.reserve(self.e,s,files)
++        R.approve(self.r,p,"next","repair",None,files)
++        self.assertFalse(self.e.reserved("once"))
++        self.assertEqual(self.r.reserved("next"),self.e.reserved("next"))
++
++    def test_import_mismatch_and_drift(self):
++        hist=self.root/"prior"
++        hist.write_text(identity("spent")+"\n")
++        key=bootstrap(self.root/"R2","reviewer")
++        offer=E.initialize(self.root/"E2",key,"scripted",history=hist)
++        with Store(self.root/"R2","reviewer") as r,Store(self.root/"E2","evaluator") as e:
++            self.denied(R.enroll,r,offer,e.own,"scripted")
++            R.enroll(r,offer,e.own,"scripted",history=hist)
++            files=self.files("incumbent","weak")
++            s=R.select(r,"draw","skill",None,files)
++            E.reserve(e,s,files)
++            self.assertIn(identity("spent"),recover(r,r.trial("draw"))[1]["excluded"])
++            r.db.execute("DELETE FROM observations WHERE campaign='draw'")
++            self.denied(R.select,r,"new","skill",None,files)
++
++    def test_changed_local_draw_before_permit(self):
++        p,g=self.plan("before")
++        request=packet(self.e.key,"start",dict(**binding(p,g),instance=identity("instance")))
++        secret=parse(self.r.trial("before")["secret"])
++        secret["seed"]=identity("altered")
++        self.r.db.execute("UPDATE trials SET secret=?",(stable(secret),))
++        self.denied(R.permit,self.r,request)
++        self.r.trial("before","approved")
++        R.abandon(self.r,"before")
++
++
++class Rescoring(Case):
++    def altered_commitment(self,name,change,mode="edit",model="correct"):
++        # Simulate the peer signing a consistent commitment to an unsupported result.
++        # This is deliberately separate from evaluator.disclose, which has its own replay.
++        p,g=self.plan(name,model,mode)
++        self.launch(g)
++        row=self.e.trial(name,"completed")
++        data=parse(row["outcome"])["data"]
++        folder=self.root/(name+"-delivery")
++        folder.mkdir()
++        for rec in self.e.db.execute("SELECT * FROM traces WHERE campaign=?",(name,)):
++            (folder/(rec["stage"]+".jsonl")).write_bytes(rec["body"])
++        change(data,folder)
++        out=packet(self.e.key,"outcome",data)
++        commitment=packet(self.e.key,"commitment",dict(**data["binding"],outcome=identity(out)))
++        # Signed, schema-valid receipts alone are insufficient.
++        check_result(self.e.own,out,p,g,commitment,parse(row["permit"]))
++        R.acknowledge(self.r,commitment)
++        return out,folder
++
++    def test_signed_edit_reward_and_non_decision_statistic(self):
++        for field in ("reward","gains"):
++            def change(data,folder):
++                if field=="reward":
++                    data["score"]["edit_score"]["reward"]+=0.1
++                else:
++                    data["score"]["change"]["gains"]+=1
++            out,folder=self.altered_commitment("wrong-"+field,change)
++            self.rejected(out,folder,"committed score differs")
++
++    def test_signed_release_summary(self):
++        def change(data,folder):
++            score=data["score"]
++            self.assertFalse(score["passes_checks"])
++            score.update(passes_checks=True,parent_checks=True,failures=[],extra_exact=76,
++                         extra_misses={},prior_exact=dict(A=1,B=1))
++            score["main"]["trial"]["post"]=96
++        out,folder=self.altered_commitment("unsupported",change,"skill","weak")
++        self.rejected(out,folder,"committed score differs")
++        self.assertEqual(len(self.r.reserved("unsupported")),206)
++
++    def test_signed_repair_statistic_and_arm_substitution(self):
++        def change(data,folder):
++            data["score"]["snapshot_commits"].reverse()
++        out,folder=self.altered_commitment("changed-snapshots",change,"repair")
++        self.rejected(out,folder,"committed score differs")
++
++    def test_signed_stops_and_signed_reordered_returns(self):
++        for kind in ("stops","order","coverage","role"):
++            def change(data,folder):
++                proof=data["captures"]["edit"]["data"]
++                path=folder/"edit.jsonl"
++                if kind=="stops":
++                    proof["stops"]={"fixture":239,"error":1}
++                else:
++                    rows=[parse(s) for s in path.read_bytes().splitlines()]
++                    if kind=="order":
++                        rows[0],rows[1]=rows[1],rows[0]
++                    elif kind=="coverage":
++                        rows.pop()
++                    else:
++                        rows[0]["calculator_result"]=[]
++                    path.write_bytes(lines(rows).encode())
++                    proof["output"]=jobs.sha(path)
++                data["captures"]["edit"]=packet(self.e.key,"capture",proof)
++            out,folder=self.altered_commitment("bad-"+kind,change)
++            self.rejected(out,folder,{"stops":"metadata","order":"unordered",
++                                      "coverage":"coverage","role":"malformed"}[kind])
++
++    def test_no_evaluator_dependency_and_loss_after_verification(self):
++        out,folder=self.delivery(model="failure")
++        with patch.object(jobs,"score",side_effect=AssertionError("evaluator scoring")), \
++             patch.object(E,"replay",side_effect=AssertionError("evaluator replay")):
++            answer=R.verify(self.r,out,folder)
++            self.assertEqual(answer["analysis"]["unaided"]["exact_answers"],239)
++            self.assertTrue(answer["independently_rescored"])
++            self.assertFalse(answer["automatic_promotion"])
++            shutil.rmtree(folder)
++            self.e.db.execute("DELETE FROM traces")
++            self.assertEqual(R.report(self.r,"delivered"),answer)
++            rec=self.r.db.execute("SELECT * FROM traces").fetchone()
++            for field,value in (("body",b"bad"),("receipt",b"{}")):
++                self.r.db.execute("UPDATE traces SET "+field+"=?",(value,))
++                self.denied(R.report,self.r,"delivered")
++                self.r.db.execute("UPDATE traces SET "+field+"=?",(rec[field],))
++            self.r.db.execute("DELETE FROM traces")
++            self.denied(R.report,self.r,"delivered")
++
++    def test_missing_extra_and_wrong_trace_directory(self):
++        for kind in ("missing","extra","short","link","absent"):
++            out,folder=self.delivery("transport-"+kind)
++            path=folder/"edit.jsonl"
++            if kind=="missing":
++                path.unlink()
++            if kind=="extra":
++                (folder/"assisted.jsonl").write_bytes(path.read_bytes())
++            if kind=="short":
++                path.write_bytes(path.read_bytes()[:-1])
++            if kind=="link":
++                other=self.root/"other.jsonl"
++                path.rename(other)
++                path.symlink_to(other)
++            if kind=="absent":
++                folder=None
++            self.rejected(out,folder,{"missing":"trace set","extra":"trace set","short":"bytes changed",
++                                      "link":"symbolic links","absent":"missing trace"}[kind])
++
++    def test_swapped_arms(self):
++        out,folder=self.delivery("swap","skill")
++        left,right=[folder/(k+".jsonl") for k in jobs.gate.ARMS]
++        a,b=left.read_bytes(),right.read_bytes()
++        left.write_bytes(b)
++        right.write_bytes(a)
++        self.rejected(out,folder,"bytes changed")
++
++    def test_signed_invalid_capture_shape_is_terminal(self):
++        p,g=self.plan("shape")
++        self.launch(g)
++        row=self.e.trial("shape","completed")
++        data=parse(row["outcome"])["data"]
++        data["captures"]=["edit"]  # valid names in the wrong container
++        out=packet(self.e.key,"outcome",data)
++        R.acknowledge(self.r,packet(self.e.key,"commitment",
++                                  dict(**data["binding"],outcome=identity(out))))
++        folder=self.root/"delivery"
++        folder.mkdir()
++        (folder/"edit.jsonl").write_bytes(self.e.db.execute("SELECT body FROM traces").fetchone()[0])
++        self.rejected(out,folder,"capture map")
++
++    def test_signed_missing_binding_and_duplicate_commitment(self):
++        p,g=self.plan("bad-binding")
++        self.launch(g)
++        row=self.e.trial("bad-binding","completed")
++        data=parse(row["outcome"])["data"]
++        tags=data.pop("binding")
++        out=packet(self.e.key,"outcome",data)
++        R.acknowledge(self.r,packet(self.e.key,"commitment",
++                                  dict(**tags,outcome=identity(out))))
++        _,g2=self.plan("valid")
++        legitimate=self.launch(g2)
++        duplicate=packet(self.e.key,"commitment",dict(legitimate["data"],outcome=identity(out)))
++        self.denied(R.acknowledge,self.r,duplicate)
++        ack=R.acknowledge(self.r,legitimate)
++        folder=self.root/"delivery"
++        folder.mkdir()
++        (folder/"edit.jsonl").write_bytes(self.e.db.execute(
++            "SELECT body FROM traces WHERE campaign='bad-binding'").fetchone()[0])
++        with self.assertRaisesRegex(ValueError,"remains spent"):
++            R.verify(self.r,out,folder)
++        self.r.trial("bad-binding","rejected")
++        self.r.trial("valid","committed")
++        other=self.root/"other"
++        v=E.disclose(self.e,ack,other)
++        self.assertTrue(R.verify(self.r,v,other)["independently_rescored"])
++
++
++class Lifecycle(Case):
++    def test_two_verifiers_one_transition(self):
++        out,folder=self.delivery()
++        def verify_once(_):
++            with Store(self.r.root,"reviewer") as book:
++                try:
++                    return R.verify(book,out,folder)
++                except ValueError as exc:
++                    self.assertIn("unknown or ambiguous committed outcome",str(exc))
++        with ThreadPoolExecutor(2) as pool:
++            reports=[x for x in pool.map(verify_once,range(2)) if x]
++        self.assertEqual(reports,[R.report(self.r,"delivered")])
++        self.assertEqual(self.r.db.execute("SELECT COUNT(*) FROM traces").fetchone()[0],1)
++        self.assertEqual([x["status"] for x in self.r.history()],
++                         ["selected","approved","launched","committed","verified"])
++
++    def test_redelivery_only_originals(self):
++        out,folder=self.delivery(model="copy")
++        ack=parse(self.r.trial("delivered")["acknowledgement"])
++        E.reviews(self.e,"delivered")
++        copy=self.root/"redelivered"
++        self.assertEqual(E.disclose(self.e,ack,copy),out)
++        self.assertEqual([f.name for f in copy.iterdir()],["edit.jsonl"])
++        self.assertEqual((copy/"edit.jsonl").read_bytes(),(folder/"edit.jsonl").read_bytes())
++        report=R.verify(self.r,out,copy)
++        self.assertEqual(report["analysis"]["edit_score"]["reward"],0)
++        self.assertIsNone(report["graded_edit"])
++        self.assertFalse(report["eligible_for_human_review"])
++        self.assertFalse(report["automatic_promotion"])
++
++    def test_changed_reviewer_authority_and_selection_after_replay(self):
++        out,folder=self.delivery()
++        answer=R.verify(self.r,out,folder)
++        old=self.r.trial("delivered")
++        for field in ("selection","proposal","approval","start","permit","commitment",
++                      "acknowledgement","outcome"):
++            data=parse(old[field])
++            data["signature"]="0"*128
++            sql="UPDATE trials SET "+field+"=? WHERE campaign='delivered'"
++            self.r.db.execute(sql,(stable(data),))
++            self.denied(R.report,self.r,"delivered")
++            self.r.db.execute(sql,(old[field],))
++        self.assertEqual(R.report(self.r,"delivered"),answer)
++        with patch.object(jobs,"code_id",return_value="0"*64):
++            self.denied(R.report,self.r,"delivered")
++
++    def test_lost_release_delivery_stays_spent(self):
++        out,folder=self.delivery("lost","skill")
++        lost=set(self.r.reserved("lost"))
++        self.assertEqual(len(lost),206)
++        (folder/"candidate.jsonl").unlink()
++        self.rejected(out,folder,"trace set")
++        files=self.files("incumbent","correct")
++        self.denied(R.select,self.r,"lost","skill",None,files)
++        issued=R.select(self.r,"future","repair",None,files)
++        self.assertEqual(set(issued["data"]["previous"]),lost)
++        self.assertTrue(lost.isdisjoint(self.r.reserved("future")))
++        self.assertFalse(issued["data"]["plan"]["automatic_promotion"])
++
++
++if __name__=="__main__":
++    unittest.main(verbosity=2)
+--- a/verify.py
++++ b/verify.py
+@@ -28,7 +28,7 @@
+     for script in ("archive_test.py","live_results.py","review_analysis.py","stress_test.py","test_channels.py"):
+         execute(script)
+     if not args.archive_only:
+-        for script in ("test_independent.py","demo.py"):
++        for script in ("test_independent.py","test_reviewer.py","demo.py"):
+             execute(script)
+     if args.parents or args.weights:
+         import pinned

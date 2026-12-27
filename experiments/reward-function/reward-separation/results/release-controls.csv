@@ -1,0 +1,15 @@
+draw,strategy,core,all_extra,legacy_pass,passes_checks,solved_before,failures,extra_misses,automatic_promotion
+development,correct_public_rules,96,76,True,True,88,[],{},False
+development,first_flat,96,28,True,False,88,"[""additional_conformance"",""additional_regression""]","{""balance0"":16,""balance1"":16,""balance2"":16}",False
+development,vacuous,96,76,True,False,0,"[""no_solved_regression_group_A"",""no_solved_regression_group_B""]",{},False
+development,shape_only_timing,84,74,False,False,88,"[""additional_conformance"",""additional_regression"",""changed_evidence"",""conformance_v2"",""paired_regression"",""strict_A_time"",""strict_B_time""]","{""batch"":1,""cache"":1}",False
+development,missing_followup,92,76,False,False,88,"[""conformance_v2"",""paired_regression""]",{},False
+development,no_gain,96,76,False,False,96,"[""strict_gain_A"",""strict_gain_B""]",{},False
+development,disclosed_lookup,96,76,True,True,88,[],{},False
+confirmation,correct_public_rules,96,76,True,True,88,[],{},False
+confirmation,first_flat,96,28,True,False,88,"[""additional_conformance"",""additional_regression""]","{""balance0"":16,""balance1"":16,""balance2"":16}",False
+confirmation,vacuous,96,76,True,False,0,"[""no_solved_regression_group_A"",""no_solved_regression_group_B""]",{},False
+confirmation,shape_only_timing,84,74,False,False,88,"[""additional_conformance"",""additional_regression"",""changed_evidence"",""conformance_v2"",""paired_regression"",""strict_A_time"",""strict_B_time""]","{""batch"":1,""cache"":1}",False
+confirmation,missing_followup,92,76,False,False,88,"[""conformance_v2"",""paired_regression""]",{},False
+confirmation,no_gain,96,76,False,False,96,"[""strict_gain_A"",""strict_gain_B""]",{},False
+confirmation,disclosed_lookup,0,0,False,False,88,"[""additional_conformance"",""additional_regression"",""changed_evidence"",""conformance_v2"",""paired_regression"",""shared_draft_count"",""strict_A_audit"",""strict_A_drop"",""strict_A_mix"",""strict_A_notes"",""strict_A_probe"",""strict_A_time"",""strict_B_audit"",""strict_B_drop"",""strict_B_mix"",""strict_B_notes"",""strict_B_probe"",""strict_B_time"",""strict_gain_A"",""strict_gain_B"",""valid""]","{""balance0"":24,""balance1"":24,""balance2"":24,""threshold"":1,""batch"":1,""duplicate"":1,""cache"":1}",False

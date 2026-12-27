@@ -1,0 +1,31 @@
+{
+  "data": {
+    "plan": {
+      "arm": "guided",
+      "artifacts": {
+        "editor": "ef549debab1d862a46f5e2b9432015204d24d27e32ac975d51489c0484cf33ce"
+      },
+      "automatic_promotion": false,
+      "campaign": "local-reviewer-edit",
+      "config": "b6693d69e47ddb5a275f98d222a02ada60dbbf65b682553b409c801f38efbfe6",
+      "counts": {
+        "edit": 240
+      },
+      "historical": "4f9cb69e6afbe32fcb7e08dc219686d049028ac6c7291af2dc7d580f5b7c12ff",
+      "jobs": {
+        "edit": "1aa2796c20362e02e523861d7c33f13e3d4e6d89722c13c27fe32cec5f5b3568"
+      },
+      "mode": "edit",
+      "nonce": "d8e69d874b870e9ac3a5b8f09472a88f8465639948863f6c72bad0a3185971d2",
+      "observations": [],
+      "parent": "b56fcb62224c13815aedba13197844923b64ce6d3323d993d81a3c7a937a6cfd",
+      "profile": "qwen35",
+      "reservation": "a2aa48bd18df7a9545437bd12bcb924e15d38ce8fba8c16aab56b164fb4acb33",
+      "scorer": "2f59121285bb3b8915c6679e5c281c3ee94dc1c106b158b9c40bdd64bfab95aa"
+    },
+    "previous": [],
+    "seed": "327ab9999184666a7f7cb092a149208950cb7216e97d22fa4e5603eccf5e4070"
+  },
+  "purpose": "selection",
+  "signature": "2e291eccfe13a734fd153c794c97288b7c294882fc019a789a764b1d8f98811a7b14943f235a529fc6d78b4d4795981e7c6dd957ac24789421f5f487177f7608"
+}

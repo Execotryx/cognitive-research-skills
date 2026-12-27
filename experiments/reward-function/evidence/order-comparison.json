@@ -1,0 +1,15 @@
+{
+  "observations": 240,
+  "same_parent": true,
+  "different_job_stream": true,
+  "matching": {
+    "index": 0,
+    "rendered_prompt": 240,
+    "raw_answer": 240,
+    "generated_ids": 240,
+    "stop": 240
+  },
+  "matching_answer_ids_stop": 240,
+  "automatic_promotion": false,
+  "new_credit_issued": false
+}

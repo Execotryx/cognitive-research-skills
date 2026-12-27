@@ -1,0 +1,28 @@
+test_signed_invalid_capture_shape_is_terminal (test_reviewer.Rescoring.test_signed_invalid_capture_shape_is_terminal) ... ERROR
+
+======================================================================
+ERROR: test_signed_invalid_capture_shape_is_terminal (test_reviewer.Rescoring.test_signed_invalid_capture_shape_is_terminal)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "reward-separation/test_reviewer.py", line 251, in test_signed_invalid_capture_shape_is_terminal
+    self.rejected(out,folder,"capture map")
+  File "reward-separation/test_reviewer.py", line 43, in rejected
+    R.verify(self.r,out,folder)
+  File "reward-separation/reviewer.py", line 260, in verify
+    answer=decision(book,row,outcome,traces)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "reward-separation/reviewer.py", line 227, in decision
+    result=check_chain(book,row,outcome)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "reward-separation/reviewer.py", line 223, in check_chain
+    return check_result(book.peer,outcome,proposal,approval,commitment,permit)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "reward-separation/receipts.py", line 217, in check_result
+    for stage, record in result["captures"].items():
+                         ^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'list' object has no attribute 'items'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.963s
+
+FAILED (errors=1)

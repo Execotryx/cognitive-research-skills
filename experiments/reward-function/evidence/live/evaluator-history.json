@@ -1,0 +1,44 @@
+[
+  {
+    "campaign": "local-reviewer-edit",
+    "ref": "c29191d58d0f11b2ae50e848304154cdbd218bac9084b67e9b4c63efbd9301e3",
+    "seq": 1,
+    "status": "reserved",
+    "t": 1798338571709841884
+  },
+  {
+    "campaign": "local-reviewer-edit",
+    "ref": "1fc4e806c6c8611646cd46637df8982448b99976202272067397eaf11c3301b7",
+    "seq": 2,
+    "status": "running",
+    "t": 1798338573511378939
+  },
+  {
+    "campaign": "local-reviewer-edit",
+    "ref": "f9c8184580f796c6118d7c44da56b0fd351c62e456f7dca00e406562229c98e4",
+    "seq": 3,
+    "status": "executing",
+    "t": 1798338574422919080
+  },
+  {
+    "campaign": "local-reviewer-edit",
+    "ref": "6acdeb10ac6a9a1ff768e5c2d170574430bda205cf5439e784b1d203191b09d6",
+    "seq": 4,
+    "status": "captured-edit",
+    "t": 1798340937481616117
+  },
+  {
+    "campaign": "local-reviewer-edit",
+    "ref": "4084800a17fc8e2d0680784cb555c08ecfa5b3f39ed3dc7a6505faf6f859201e",
+    "seq": 5,
+    "status": "completed",
+    "t": 1798340940130712709
+  },
+  {
+    "campaign": "local-reviewer-edit",
+    "ref": "ad14e1e23b1cb2ce6706da173aed25777e8a8d953781bf91ce89f226507adf62",
+    "seq": 6,
+    "status": "disclosed",
+    "t": 1798340943754885409
+  }
+]

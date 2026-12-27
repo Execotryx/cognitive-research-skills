@@ -1,0 +1,48 @@
+{
+  "campaign": "local-reviewer-edit",
+  "selection": "210f11ba944ed8c529b7074e6cae777a05cd61f1959e20a05aa99ddba1469378",
+  "trace_sha256": "c7cf8cff29409b8f447b88a897dc4aad92b665b664ae7b5d3312ba119cb809d4",
+  "signatures_checked": true,
+  "ordered_prompts_verified": true,
+  "token_spelling_checked": true,
+  "blocks": 80,
+  "responses": 240,
+  "generated_tokens": 17176,
+  "prompt_tokens": 117107,
+  "stops": {
+    "eog": 236,
+    "limit": 4
+  },
+  "before": {
+    "valid": 175,
+    "exact_answers": 0,
+    "typed_hits": 303,
+    "fields": 1440,
+    "n": 240
+  },
+  "after": {
+    "valid": 191,
+    "exact_answers": 0,
+    "typed_hits": 320,
+    "fields": 1440,
+    "n": 240
+  },
+  "change": {
+    "gains": 27,
+    "losses": 10,
+    "preserved": 293,
+    "gained_valid": 17,
+    "lost_valid": 1
+  },
+  "edit_score": {
+    "reward": -0.06967592592592593,
+    "gains": 27,
+    "losses": 10,
+    "missed": 114,
+    "protected_rows": 11
+  },
+  "same_score": true,
+  "automatic_promotion": false,
+  "eligible_for_human_review": false,
+  "new_credit_issued": false
+}

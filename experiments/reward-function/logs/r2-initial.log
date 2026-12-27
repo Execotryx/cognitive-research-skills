@@ -1,0 +1,12 @@
+test_missing_extra_and_wrong_trace_directory (test_reviewer.Rescoring.test_missing_extra_and_wrong_trace_directory) ... ok
+test_no_evaluator_dependency_and_loss_after_verification (test_reviewer.Rescoring.test_no_evaluator_dependency_and_loss_after_verification) ... ok
+test_signed_edit_reward_and_non_decision_statistic (test_reviewer.Rescoring.test_signed_edit_reward_and_non_decision_statistic) ... ok
+test_signed_release_summary (test_reviewer.Rescoring.test_signed_release_summary) ... ok
+test_signed_repair_statistic_and_arm_substitution (test_reviewer.Rescoring.test_signed_repair_statistic_and_arm_substitution) ... ok
+test_signed_stops_and_signed_reordered_returns (test_reviewer.Rescoring.test_signed_stops_and_signed_reordered_returns) ... ok
+test_swapped_arms (test_reviewer.Rescoring.test_swapped_arms) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 36.983s
+
+OK

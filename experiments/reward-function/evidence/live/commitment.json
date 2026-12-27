@@ -1,0 +1,12 @@
+{
+  "data": {
+    "campaign": "local-reviewer-edit",
+    "challenge": "48b7482540e4999494fd81160b698201e1c1673f769f1f6496ee9d67fb79f0a4",
+    "dispatch": "0d42c3c98dd4ca48eeb277fabd2657847c6b5762bc3c4758b785ea1198dd16fe",
+    "grant": "77c8978bf142af6599c56501ca762bd21737248a2a83cc7a05d900fc6d9bcca0",
+    "outcome": "83c21eb96f82d3ff87ca913ef2e04f0970699c74314e0df63e1b775eff0f9605",
+    "proposal": "c29191d58d0f11b2ae50e848304154cdbd218bac9084b67e9b4c63efbd9301e3"
+  },
+  "purpose": "commitment",
+  "signature": "59dfb01b417c58b586c39b22df8324f4b60991f60758bc068fd07d54f6192ff59c3ead8c5d48de2f6dfa5fbe3d4a0d546e01a259dda515075919618037a83f0d"
+}

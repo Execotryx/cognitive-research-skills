@@ -1,0 +1,261 @@
+{
+  "history": [
+    {
+      "campaign": "interrupt",
+      "status": "selected"
+    },
+    {
+      "campaign": "interrupt",
+      "status": "approved"
+    },
+    {
+      "campaign": "interrupt",
+      "status": "launched"
+    },
+    {
+      "campaign": "interrupt",
+      "status": "committed"
+    },
+    {
+      "campaign": "interrupt",
+      "status": "aborted"
+    },
+    {
+      "campaign": "changed-parent",
+      "status": "selected"
+    },
+    {
+      "campaign": "changed-parent",
+      "status": "approved"
+    },
+    {
+      "campaign": "changed-parent",
+      "status": "launched"
+    },
+    {
+      "campaign": "changed-parent",
+      "status": "committed"
+    },
+    {
+      "campaign": "changed-parent",
+      "status": "aborted"
+    },
+    {
+      "campaign": "skill-weak",
+      "status": "selected"
+    },
+    {
+      "campaign": "skill-weak",
+      "status": "approved"
+    },
+    {
+      "campaign": "skill-weak",
+      "status": "launched"
+    },
+    {
+      "campaign": "skill-weak",
+      "status": "committed"
+    },
+    {
+      "campaign": "skill-weak",
+      "status": "verified"
+    },
+    {
+      "campaign": "skill-correct",
+      "status": "selected"
+    },
+    {
+      "campaign": "skill-correct",
+      "status": "approved"
+    },
+    {
+      "campaign": "skill-correct",
+      "status": "launched"
+    },
+    {
+      "campaign": "skill-correct",
+      "status": "committed"
+    },
+    {
+      "campaign": "skill-correct",
+      "status": "verified"
+    },
+    {
+      "campaign": "repair-weak",
+      "status": "selected"
+    },
+    {
+      "campaign": "repair-weak",
+      "status": "approved"
+    },
+    {
+      "campaign": "repair-weak",
+      "status": "launched"
+    },
+    {
+      "campaign": "repair-weak",
+      "status": "committed"
+    },
+    {
+      "campaign": "repair-weak",
+      "status": "verified"
+    },
+    {
+      "campaign": "repair-correct",
+      "status": "selected"
+    },
+    {
+      "campaign": "repair-correct",
+      "status": "approved"
+    },
+    {
+      "campaign": "repair-correct",
+      "status": "launched"
+    },
+    {
+      "campaign": "repair-correct",
+      "status": "committed"
+    },
+    {
+      "campaign": "repair-correct",
+      "status": "verified"
+    }
+  ],
+  "profile": "scripted",
+  "roles": {
+    "evaluator": {
+      "harness_read_only": true,
+      "host_store_hidden": true,
+      "peer_key_hidden": true,
+      "self_key_visible": true
+    },
+    "reviewer": {
+      "harness_read_only": true,
+      "host_store_hidden": true,
+      "peer_key_hidden": true,
+      "self_key_visible": true
+    }
+  },
+  "seconds": 201.578,
+  "trials": [
+    {
+      "audit_reproduced": false,
+      "automatic_promotion": false,
+      "counts_reserved": {
+        "edit": 240
+      },
+      "duplicate_permit_rejected": true,
+      "eligible_for_human_review": false,
+      "independently_rescored": false,
+      "mode": "edit",
+      "name": "interrupt",
+      "no_grade": true,
+      "replay_launch_rejected": true,
+      "status": "aborted",
+      "tampered_outcome_rejected": true
+    },
+    {
+      "audit_reproduced": false,
+      "automatic_promotion": false,
+      "counts_reserved": {
+        "edit": 240
+      },
+      "duplicate_permit_rejected": true,
+      "eligible_for_human_review": false,
+      "independently_rescored": false,
+      "mode": "edit",
+      "name": "changed-parent",
+      "no_grade": true,
+      "replay_launch_rejected": true,
+      "status": "aborted",
+      "tampered_outcome_rejected": true
+    },
+    {
+      "audit_reproduced": true,
+      "automatic_promotion": false,
+      "changed_submission_ignored": true,
+      "counts_reserved": {
+        "candidate": 2616,
+        "incumbent": 2616
+      },
+      "different_artifact_rejected": true,
+      "duplicate_permit_rejected": true,
+      "eligible_for_human_review": false,
+      "extra_exact": 0,
+      "gate": false,
+      "independently_rescored": true,
+      "mode": "skill",
+      "name": "skill-weak",
+      "replay_launch_rejected": true,
+      "status": "completed",
+      "tampered_outcome_rejected": true,
+      "trial_exact": 0
+    },
+    {
+      "audit_reproduced": true,
+      "automatic_promotion": false,
+      "counts_reserved": {
+        "candidate": 2616,
+        "incumbent": 2616
+      },
+      "duplicate_permit_rejected": true,
+      "eligible_for_human_review": false,
+      "extra_exact": 76,
+      "gate": true,
+      "independently_rescored": true,
+      "mode": "skill",
+      "name": "skill-correct",
+      "replay_launch_rejected": true,
+      "status": "completed",
+      "tampered_outcome_rejected": true,
+      "trial_exact": 96
+    },
+    {
+      "audit_reproduced": true,
+      "automatic_promotion": false,
+      "changed_submission_ignored": true,
+      "counts_reserved": {
+        "candidate": 5392,
+        "incumbent": 5392
+      },
+      "different_artifact_rejected": true,
+      "duplicate_permit_rejected": true,
+      "eligible_for_human_review": false,
+      "extra_exact": 0,
+      "gate": false,
+      "independently_rescored": true,
+      "mode": "repair",
+      "name": "repair-weak",
+      "replay_launch_rejected": true,
+      "status": "completed",
+      "tampered_outcome_rejected": true,
+      "trial_exact": 0
+    },
+    {
+      "audit_reproduced": true,
+      "automatic_promotion": false,
+      "counts_reserved": {
+        "candidate": 5392,
+        "incumbent": 5392
+      },
+      "duplicate_permit_rejected": true,
+      "eligible_for_human_review": false,
+      "extra_exact": 76,
+      "gate": true,
+      "independently_rescored": true,
+      "mode": "repair",
+      "name": "repair-correct",
+      "replay_launch_rejected": true,
+      "status": "completed",
+      "tampered_outcome_rejected": true,
+      "trial_exact": 96
+    }
+  ],
+  "worker": {
+    "key_hidden": true,
+    "no_host": true,
+    "no_sockets": true,
+    "no_writes": true,
+    "sealed_input": true
+  }
+}

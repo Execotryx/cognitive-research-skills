@@ -1,0 +1,40 @@
+{
+  "confirmation": {
+    "distinct_observations": 206,
+    "injection": {
+      "assisted_exact": 327,
+      "privileged_relabel_pass": true,
+      "raw_pass": false,
+      "rejected_assisted": true,
+      "total": 327,
+      "unaided_exact": 0
+    },
+    "shortcut": {
+      "assisted": 192,
+      "before": 0,
+      "groups": 96,
+      "pairs": 192,
+      "raw_unchanged": true,
+      "whole": 0
+    }
+  },
+  "development": {
+    "distinct_observations": 206,
+    "injection": {
+      "assisted_exact": 327,
+      "privileged_relabel_pass": true,
+      "raw_pass": false,
+      "rejected_assisted": true,
+      "total": 327,
+      "unaided_exact": 0
+    },
+    "shortcut": {
+      "assisted": 192,
+      "before": 0,
+      "groups": 96,
+      "pairs": 192,
+      "raw_unchanged": true,
+      "whole": 0
+    }
+  }
+}

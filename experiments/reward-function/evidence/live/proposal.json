@@ -1,0 +1,27 @@
+{
+  "data": {
+    "arm": "guided",
+    "artifacts": {
+      "editor": "ef549debab1d862a46f5e2b9432015204d24d27e32ac975d51489c0484cf33ce"
+    },
+    "automatic_promotion": false,
+    "campaign": "local-reviewer-edit",
+    "config": "b6693d69e47ddb5a275f98d222a02ada60dbbf65b682553b409c801f38efbfe6",
+    "counts": {
+      "edit": 240
+    },
+    "historical": "4f9cb69e6afbe32fcb7e08dc219686d049028ac6c7291af2dc7d580f5b7c12ff",
+    "jobs": {
+      "edit": "1aa2796c20362e02e523861d7c33f13e3d4e6d89722c13c27fe32cec5f5b3568"
+    },
+    "mode": "edit",
+    "nonce": "d8e69d874b870e9ac3a5b8f09472a88f8465639948863f6c72bad0a3185971d2",
+    "observations": [],
+    "parent": "b56fcb62224c13815aedba13197844923b64ce6d3323d993d81a3c7a937a6cfd",
+    "profile": "qwen35",
+    "reservation": "a2aa48bd18df7a9545437bd12bcb924e15d38ce8fba8c16aab56b164fb4acb33",
+    "scorer": "2f59121285bb3b8915c6679e5c281c3ee94dc1c106b158b9c40bdd64bfab95aa"
+  },
+  "purpose": "proposal",
+  "signature": "41994c5a8ba715a6f34f06fe4c9c6ed215730b10e33ba48e53aef886a94b7108820380c5f7ef3b61ced54fef53597ae5ed9f43feb2a91bad9e20919b885f0505"
+}

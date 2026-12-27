@@ -1,0 +1,20 @@
+test_changed_local_draw_before_permit (test_reviewer.Selection.test_changed_local_draw_before_permit) ... FAIL
+test_import_mismatch_and_drift (test_reviewer.Selection.test_import_mismatch_and_drift) ... ok
+test_missing_ticket_and_concurrent_selection (test_reviewer.Selection.test_missing_ticket_and_concurrent_selection) ... ok
+test_signed_alternative_draw (test_reviewer.Selection.test_signed_alternative_draw) ... ok
+
+======================================================================
+FAIL: test_changed_local_draw_before_permit (test_reviewer.Selection.test_changed_local_draw_before_permit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "reward-separation/test_reviewer.py", line 119, in test_changed_local_draw_before_permit
+    self.denied(R.permit,self.r,request)
+  File "reward-separation/test_independent.py", line 38, in denied
+    with self.assertRaises((ValueError,TypeError,sqlite3.IntegrityError,PermissionError)):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (<class 'ValueError'>, <class 'TypeError'>, <class 'sqlite3.IntegrityError'>, <class 'PermissionError'>) not raised
+
+----------------------------------------------------------------------
+Ran 4 tests in 23.785s
+
+FAILED (failures=1)

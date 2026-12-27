@@ -1,0 +1,13 @@
+test_changed_local_draw_before_permit (test_reviewer.Selection.test_changed_local_draw_before_permit) ... ok
+test_import_mismatch_and_drift (test_reviewer.Selection.test_import_mismatch_and_drift) ... ok
+test_missing_ticket_and_concurrent_selection (test_reviewer.Selection.test_missing_ticket_and_concurrent_selection) ... ok
+test_signed_alternative_draw (test_reviewer.Selection.test_signed_alternative_draw) ... ok
+test_edited_secret_and_changed_parent (test_independent.Experiment.test_edited_secret_and_changed_parent) ... Trial aborted. Cause class: ValueError
+Trial aborted. Cause class: ValueError
+ok
+test_abort_after_started_and_abandon_late_commit (test_independent.Experiment.test_abort_after_started_and_abandon_late_commit) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 18.447s
+
+OK

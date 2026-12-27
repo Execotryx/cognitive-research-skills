@@ -1,0 +1,68 @@
+{
+  "analysis": {
+    "change": {
+      "gained_valid": 17,
+      "gains": 27,
+      "losses": 10,
+      "lost_valid": 1,
+      "preserved": 293
+    },
+    "edit_score": {
+      "gains": 27,
+      "losses": 10,
+      "missed": 114,
+      "protected_rows": 11,
+      "reward": -0.06967592592592593
+    },
+    "parent": "b56fcb62224c13815aedba13197844923b64ce6d3323d993d81a3c7a937a6cfd",
+    "snapshot": "e686c8b87d77c835df030186be575c43dfdd8237d2f50c8d0aa71d875b90dbcb",
+    "unaided": {
+      "all_orders": 0,
+      "arm": "guided",
+      "changing_fields": 108,
+      "changing_hits": 132,
+      "changing_n": 864,
+      "channel": "unaided",
+      "commit": "e686c8b87d77c835df030186be575c43dfdd8237d2f50c8d0aa71d875b90dbcb",
+      "exact_answers": 0,
+      "exact_groups": 0,
+      "fields": 1440,
+      "groups": 30,
+      "half_groups": 0,
+      "n": 240,
+      "paired": 2,
+      "paired_n": 432,
+      "paired_valid": 2,
+      "revision_reward": null,
+      "typed_hits": 320,
+      "valid": 191,
+      "valid_changing": 113,
+      "valid_hits": 281
+    }
+  },
+  "arm": "guided",
+  "artifacts": {
+    "editor": "ef549debab1d862a46f5e2b9432015204d24d27e32ac975d51489c0484cf33ce"
+  },
+  "automatic_promotion": false,
+  "campaign": "local-reviewer-edit",
+  "counts": {
+    "edit": 240
+  },
+  "eligible_for_human_review": false,
+  "evidence": "CPU trace",
+  "graded_edit": {
+    "gains": 27,
+    "losses": 10,
+    "missed": 114,
+    "protected_rows": 11,
+    "reward": -0.06967592592592593
+  },
+  "independently_rescored": true,
+  "mode": "edit",
+  "outcome": "83c21eb96f82d3ff87ca913ef2e04f0970699c74314e0df63e1b775eff0f9605",
+  "profile": "qwen35",
+  "proposal": "c29191d58d0f11b2ae50e848304154cdbd218bac9084b67e9b4c63efbd9301e3",
+  "selection": "210f11ba944ed8c529b7074e6cae777a05cd61f1959e20a05aa99ddba1469378",
+  "status": "completed"
+}

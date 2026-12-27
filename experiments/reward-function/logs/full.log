@@ -1,0 +1,142 @@
+Verified 67 manifest entries
+verified archive.json
+verified archive-learning.csv
+verified archive-comparison.csv
+verified archive-tool.jsonl
+verified repair-controls.csv
+incumbent.raw b8be86cacffd9ac991560f52645a55870aa447792f8cbceef8d5220ee1fc4bc7
+incumbent.retry f0017d2fe6b09ce10f7a7bed6569ac4ac1f7a06686e000d155e8a4a6ed41b99c
+incumbent.assist 1fa31ee1236e02a4a3c384229dd58dffd91f9144ae1879269811fcbe41baba61
+rule.raw 3a98b5e1e7366f521d438bb81751d55246387de570332eb2787e84c3360bca70
+rule.retry cb35a48218fa9715446ccec8462973c43fbb5223fd4ec0fe5cc851dd8eeed564
+rule.assist 61921c1ad1dac4a66d5e4b9320a399585b899f81e49d8f1f5b7fb884b61dc014
+verified live.json
+verified live-learning.csv
+verified live-performance.jsonl
+verified live-matched.csv
+verified live-families.csv
+verified review-uptake.json
+verified review-uptake.csv
+starting development
+correct_public_rules 96 76 True
+first_flat 96 28 False
+vacuous 96 76 False
+shape_only_timing 84 74 False
+missing_followup 92 76 False
+no_gain 96 76 False
+disclosed_lookup 96 76 True
+starting confirmation
+correct_public_rules 96 76 True
+first_flat 96 28 False
+vacuous 96 76 False
+shape_only_timing 84 74 False
+missing_followup 92 76 False
+no_gain 96 76 False
+disclosed_lookup 0 0 False
+verified release-controls.csv
+verified separation-tests.json
+test_development_transport (__main__.Channels.test_development_transport) ... ok
+test_drift_consumes_before_scoring (__main__.Channels.test_drift_consumes_before_scoring) ... ok
+test_frozen_copies_and_roles (__main__.Channels.test_frozen_copies_and_roles) ... ok
+test_hash_and_replay (__main__.Channels.test_hash_and_replay) ... ok
+test_no_alias_acceptance (__main__.Channels.test_no_alias_acceptance) ... ok
+test_one_missing_view_fails (__main__.Channels.test_one_missing_view_fails) ... ok
+test_private_cli (__main__.Channels.test_private_cli) ... ok
+test_receipt_identity (__main__.Channels.test_receipt_identity) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 13.693s
+
+OK
+test_abort_after_started_and_abandon_late_commit (__main__.Experiment.test_abort_after_started_and_abandon_late_commit) ... ok
+test_competing_claims_and_abandon (__main__.Experiment.test_competing_claims_and_abandon) ... ok
+test_edited_secret_and_changed_parent (__main__.Experiment.test_edited_secret_and_changed_parent) ... Trial aborted. Cause class: ValueError
+Trial aborted. Cause class: ValueError
+ok
+test_fresh_permit_across_restored_store (__main__.Experiment.test_fresh_permit_across_restored_store) ... ok
+test_integrity_replay_and_wrong_signer (__main__.Experiment.test_integrity_replay_and_wrong_signer) ... ok
+test_interrupt_and_no_retry (__main__.Experiment.test_interrupt_and_no_retry) ... Trial aborted. Cause class: ValueError
+ok
+test_learning_then_separate_reviews (__main__.Experiment.test_learning_then_separate_reviews) ... ok
+test_loss_before_disclosure_and_replay_audit (__main__.Experiment.test_loss_before_disclosure_and_replay_audit) ... ok
+test_mislabeled_profile (__main__.Experiment.test_mislabeled_profile) ... ok
+test_reject_wrong_files_reused_observation_and_role (__main__.Experiment.test_reject_wrong_files_reused_observation_and_role) ... ok
+test_sandbox_requirements (__main__.Experiment.test_sandbox_requirements) ... Trial aborted. Cause class: ValueError
+ok
+test_scripted_failure_retained (__main__.Experiment.test_scripted_failure_retained) ... ok
+test_strict_skill_and_editor (__main__.Experiment.test_strict_skill_and_editor) ... DIRECT skill-weak groups 0 / 327 review False
+DIRECT skill-correct groups 327 / 327 review False
+DIRECT repair-weak groups 0 / 674 review False
+DIRECT repair-correct groups 674 / 674 review False
+ok
+test_draw_capacity (__main__.Pipeline.test_draw_capacity) ... ok
+test_invalid_trace_matrices (__main__.Pipeline.test_invalid_trace_matrices) ... ok
+test_real_trace_contract_against_archive (__main__.Pipeline.test_real_trace_contract_against_archive) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 101.632s
+
+OK
+test_changed_reviewer_authority_and_selection_after_replay (__main__.Lifecycle.test_changed_reviewer_authority_and_selection_after_replay) ... ok
+test_lost_release_delivery_stays_spent (__main__.Lifecycle.test_lost_release_delivery_stays_spent) ... ok
+test_redelivery_only_originals (__main__.Lifecycle.test_redelivery_only_originals) ... ok
+test_two_verifiers_one_transition (__main__.Lifecycle.test_two_verifiers_one_transition) ... ok
+test_missing_extra_and_wrong_trace_directory (__main__.Rescoring.test_missing_extra_and_wrong_trace_directory) ... ok
+test_no_evaluator_dependency_and_loss_after_verification (__main__.Rescoring.test_no_evaluator_dependency_and_loss_after_verification) ... ok
+test_signed_edit_reward_and_non_decision_statistic (__main__.Rescoring.test_signed_edit_reward_and_non_decision_statistic) ... ok
+test_signed_invalid_capture_shape_is_terminal (__main__.Rescoring.test_signed_invalid_capture_shape_is_terminal) ... ok
+test_signed_missing_binding_and_duplicate_commitment (__main__.Rescoring.test_signed_missing_binding_and_duplicate_commitment) ... ok
+test_signed_release_summary (__main__.Rescoring.test_signed_release_summary) ... ok
+test_signed_repair_statistic_and_arm_substitution (__main__.Rescoring.test_signed_repair_statistic_and_arm_substitution) ... ok
+test_signed_stops_and_signed_reordered_returns (__main__.Rescoring.test_signed_stops_and_signed_reordered_returns) ... ok
+test_swapped_arms (__main__.Rescoring.test_swapped_arms) ... ok
+test_changed_local_draw_before_permit (__main__.Selection.test_changed_local_draw_before_permit) ... ok
+test_import_mismatch_and_drift (__main__.Selection.test_import_mismatch_and_drift) ... ok
+test_missing_ticket_and_concurrent_selection (__main__.Selection.test_missing_ticket_and_concurrent_selection) ... ok
+test_signed_alternative_draw (__main__.Selection.test_signed_alternative_draw) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 71.186s
+
+OK
+{"assisted": 240, "automatic_promotion": false, "direct": 240, "eligible_for_human_review": false, "graded_edit": null, "independently_rescored": true, "profile": "scripted", "replay": true, "retry": 240, "sandbox": {"key_hidden": true, "no_host": true, "no_sockets": true, "no_writes": true, "sealed_input": true}, "steps": ["selected", "approved", "launched", "committed", "verified"]}
+test_all_joint_swaps (__main__.Tests.test_all_joint_swaps) ... ok
+test_heldout_groups (__main__.Tests.test_heldout_groups) ... ok
+test_hit_reconciliation (__main__.Tests.test_hit_reconciliation) ... ok
+test_ledgers (__main__.Tests.test_ledgers) ... ok
+test_no_case_input (__main__.Tests.test_no_case_input) ... ok
+test_pairs (__main__.Tests.test_pairs) ... ok
+test_positive_and_negative_controls (__main__.Tests.test_positive_and_negative_controls) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 1.713s
+
+OK
+Reproduced interactive sensitivity data
+Passed 808 slider, key, and subset combinations and exact cutoff checks.
+Reproduced the field-credit audit.
+verified initial-primary.json 61258
+verified initial-earlier.json 48697
+verified initial-ten.csv 5243
+verified initial-comparisons.csv 11881
+verified initial-summary.csv 534
+verified primary.json 208056
+verified earlier.json 48697
+verified ten.csv 5871
+verified comparisons.csv 46555
+verified summary.csv 813
+verified repeats.csv 2136
+verified grid.json 60437
+verified grid.csv 9761
+verified edges.csv 6892
+checked regression-explorer.html 154343
+Passed 308 filter, case and arm checks.
+All checks passed.
+Verified 48 responses against 3370 generated tokens using the GGUF vocabulary.
+Verified 48 responses against 3398 generated tokens using the GGUF vocabulary.
+Verified 48 responses against 3445 generated tokens using the GGUF vocabulary.
+Verified 48 responses against 3284 generated tokens using the GGUF vocabulary.
+Verified 48 responses against 3345 generated tokens using the GGUF vocabulary.
+Verified 48 responses against 3315 generated tokens using the GGUF vocabulary.
+Verified 67 manifest entries
+All checks passed.

@@ -1,0 +1,10 @@
+{
+  "data": {
+    "campaign": "local-reviewer-edit",
+    "challenge": "48b7482540e4999494fd81160b698201e1c1673f769f1f6496ee9d67fb79f0a4",
+    "proposal": "c29191d58d0f11b2ae50e848304154cdbd218bac9084b67e9b4c63efbd9301e3",
+    "selection": "210f11ba944ed8c529b7074e6cae777a05cd61f1959e20a05aa99ddba1469378"
+  },
+  "purpose": "approval",
+  "signature": "11503f294b4ad6eb29b69ce88a45fc7c09412d6ffb505c25a07073a2b318f1c80e6f0244efddab7f19bc85110f55e5763d3d6f9fcb081da85d202930dc3c5f0e"
+}

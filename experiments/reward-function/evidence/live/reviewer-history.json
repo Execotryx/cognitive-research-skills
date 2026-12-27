@@ -1,0 +1,37 @@
+[
+  {
+    "campaign": "local-reviewer-edit",
+    "ref": "210f11ba944ed8c529b7074e6cae777a05cd61f1959e20a05aa99ddba1469378",
+    "seq": 1,
+    "status": "selected",
+    "t": 1798338568254940102
+  },
+  {
+    "campaign": "local-reviewer-edit",
+    "ref": "db020194232bb14d9c55d6702482b9be22e38729e465caa069f72efdb26aae4f",
+    "seq": 2,
+    "status": "approved",
+    "t": 1798338572633942961
+  },
+  {
+    "campaign": "local-reviewer-edit",
+    "ref": "f9c8184580f796c6118d7c44da56b0fd351c62e456f7dca00e406562229c98e4",
+    "seq": 3,
+    "status": "launched",
+    "t": 1798338574379563977
+  },
+  {
+    "campaign": "local-reviewer-edit",
+    "ref": "123c2f98b3de559e4c3ff13699bc89b16002cfdf5bee4d7dd5dafb5a38742d14",
+    "seq": 4,
+    "status": "committed",
+    "t": 1798340941105610690
+  },
+  {
+    "campaign": "local-reviewer-edit",
+    "ref": "e4e140f77de6eb4b43aeeaa6fabfbe3cb2f9dedbd777e9233ec568eedd960911",
+    "seq": 5,
+    "status": "verified",
+    "t": 1798340950662817346
+  }
+]

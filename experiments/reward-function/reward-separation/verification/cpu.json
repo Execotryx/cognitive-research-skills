@@ -1,0 +1,22 @@
+{
+  "upstream": "https://github.com/ggml-org/llama.cpp/tree/26d4e0308aaf6f47f3e44d93fd4086f0692ee86a",
+  "ref": "b13714",
+  "blob_ids": {
+    "ggml/include/ggml-alloc.h": "00278f04aa310b80553b06170b89d51027af26ea",
+    "ggml/include/ggml-backend.h": "2c8434b8c11fda9a40ded4aa4891edf715981b31",
+    "ggml/include/ggml-cpu.h": "dc6453c6eaa16667f720f987659ad42d03a403a2",
+    "ggml/include/ggml-opt.h": "1c2ed79b77420e74fd3b81b83367109164380853",
+    "ggml/include/ggml.h": "9a824d401094a91ae1ba8139482dea456e9541c2",
+    "ggml/include/gguf.h": "7423d3fcce66e066d52c949ae90493572d72bd99",
+    "include/llama.h": "ad6da2f125f5ee7b9005802d59c9a1c98804b53f",
+    "vendor/nlohmann/json.hpp": "8547911c08984414c680fc2b775b87de63cc9499"
+  },
+  "compiler": "g++ (Debian 14.2.0-19) 14.2.0",
+  "compile_only": "g++ -std=c++17 -O2 -Wall -Wextra -I llama-headers/include -I llama-headers/ggml/include -I llama-headers/vendor -c build/live-stream.cpp -o live-stream.o",
+  "exit_code": 0,
+  "source_sha256": "da229422348849702a62a0f6fe47b8cc5a72d65f661e8041852a4faa53bbfcd6",
+  "object_sha256": "3d90d2564935ba7e67777d888d391536b907894255b994dffe8a9ef0fa963b48",
+  "linked": false,
+  "live_inference": false,
+  "platform": "Linux x86_64"
+}

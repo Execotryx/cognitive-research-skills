@@ -1,0 +1,12 @@
+README.md
+SHA256SUMS
+assignment.py
+demo.py
+evaluator.py
+receipts.py
+reviewer.py
+test_independent.py
+test_reviewer.py
+verify.py
+Reapplied without fuzz to original tested harness. All 68 files match.
+Patch SHA256 5b899a425e57465a6f7505e72389e52fbadd025a7c984b20f84c2700f97bc093

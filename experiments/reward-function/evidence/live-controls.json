@@ -1,0 +1,26 @@
+{
+  "control_reproduced": true,
+  "capped_rows_included": 4,
+  "token_consistent_substitute_passes_format": true,
+  "substituted_rows": 1,
+  "rejected": {
+    "wrong_vocabulary": "reviewer vocabulary drift",
+    "truncated": "truncated stream",
+    "omitted_row": "return coverage",
+    "reversed": "foreign, unordered or malformed return",
+    "duplicate": "foreign, unordered or malformed return",
+    "changed_raw": "token or stop mismatch",
+    "changed_generated_ids": "token id",
+    "changed_block": "trace layout",
+    "changed_slot": "trace layout",
+    "changed_prefix_tokens": "trace layout",
+    "changed_prompt_tokens": "trace layout",
+    "changed_seed": "foreign, unordered or malformed return",
+    "changed_calculator_result": "foreign, unordered or malformed return",
+    "wrong_stop": "token or stop mismatch",
+    "omitted_capped_row": "return coverage",
+    "consistent_post_capture_substitution": "capture or prompt bytes changed"
+  },
+  "new_credit_issued": false,
+  "automatic_promotion": false
+}

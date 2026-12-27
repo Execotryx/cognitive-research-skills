@@ -1,0 +1,9 @@
+test_changed_reviewer_authority_and_selection_after_replay (test_reviewer.Lifecycle.test_changed_reviewer_authority_and_selection_after_replay) ... ok
+test_lost_release_delivery_stays_spent (test_reviewer.Lifecycle.test_lost_release_delivery_stays_spent) ... ok
+test_redelivery_only_originals (test_reviewer.Lifecycle.test_redelivery_only_originals) ... ok
+test_two_verifiers_one_transition (test_reviewer.Lifecycle.test_two_verifiers_one_transition) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 18.295s
+
+OK

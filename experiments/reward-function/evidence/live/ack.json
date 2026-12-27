@@ -1,0 +1,8 @@
+{
+  "data": {
+    "campaign": "local-reviewer-edit",
+    "commitment": "14247b4f819a73ddf413b98816053a7c600878e4ba44a76e29cb116fd7b0ced7"
+  },
+  "purpose": "ack",
+  "signature": "f57066fe2c3a91bacd0dfdeff26f99036462a12fd0d025ac487a38d2891c377840b421206a2bd667eb725037d827de25eeb5fb9653a5339dce9ddf0d0496bc08"
+}
