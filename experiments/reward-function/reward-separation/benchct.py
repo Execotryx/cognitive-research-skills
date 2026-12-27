@@ -1,5 +1,6 @@
 """Witnessed reward evaluation. The guest is the only party accepting a private draw."""
 import base64
+import math
 from contextlib import contextmanager
 import os
 from pathlib import Path
@@ -15,11 +16,12 @@ from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
 import assignment as jobs
 import benchct_log as log
+from benchct_log import open_packet
 import benchct_snp as snp
 import reviewer
 import sandbox_runner as sb
 from pinned import HOME, check, parse, sha
-from receipts import (Store, bootstrap, equal, identity, open_packet, packet, prior_history,
+from receipts import (Store, bootstrap, equal, identity, packet, prior_history,
                       public, reconstruct, recover, stable, token)
 
 ROLES = ("reviewer", "authority", "witness")
@@ -35,6 +37,7 @@ def initialize(root, role):
     key = bootstrap(root, "ct-" + role)
     with Store(root, "ct-" + role) as book:
         book.db.execute("CREATE TABLE checkpoint(id INTEGER PRIMARY KEY CHECK(id=1), value BLOB NOT NULL)")
+        book.db.execute("CREATE TABLE enrollment(id INTEGER PRIMARY KEY CHECK(id=1), value BLOB NOT NULL)")
     return key
 
 
@@ -54,11 +57,37 @@ def policy_check(cfg):
         snp.validate(cfg["attestation"])
 
 
+def enrollment(role, cfg):
+    return dict(role=role, owner=cfg[role], policy=identity(cfg),
+                peer=cfg["authority" if role == "reviewer" else "reviewer"])
+
+
+def pin(book, role, cfg, prior=()):
+    record = enrollment(role, cfg)
+    check(book.own == record["owner"] and book.peer is None, "incorrect or enrolled role")
+    with book.transaction():
+        updated = book.db.execute("UPDATE config SET peer=?,policy=? WHERE peer IS NULL",
+                                  (record["peer"], stable(cfg)))
+        check(updated.rowcount == 1, "already configured")
+        # Only the reviewer retains private exclusions. Other roles pin their commitment.
+        if role == "reviewer":
+            check(identity(sorted(prior)) == cfg["imported"], "unexpected exclusions")
+            book.db.executemany("INSERT INTO observations VALUES(?, 'imported')",
+                                ((token(o),) for o in prior))
+        receipt = packet(book.key, "ct-enrollment", record)
+        book.db.execute("INSERT INTO enrollment VALUES(1,?)", (stable(receipt),))
+
+
 @contextmanager
 def store(root, role):
     with Store(root, "ct-" + role) as book:
         check(role in ROLES and book.policy and book.own == book.policy[role], "unconfigured role")
         policy_check(book.policy)
+        row = book.db.execute("SELECT value FROM enrollment WHERE id=1").fetchone()
+        record = enrollment(role, book.policy)
+        check(row and book.peer == record["peer"] and
+              equal(open_packet(parse(row[0]), "ct-enrollment", book.own), record),
+              "changed enrollment or role binding")
         yield book
 
 
@@ -83,7 +112,7 @@ def configure(root, authority, witness, *, history=None, hardware=None, referenc
             engine.mkdir(mode=0o700, exist_ok=True)
             shutil.copyfile(Path(reference) / "engine/q35.gguf", engine / "q35.gguf")
             check(sha(engine / "q35.gguf") == sb.MODEL, "reviewer weights changed")
-        book.pin(authority, cfg, prior)
+        pin(book, "reviewer", cfg, prior)
         return packet(book.key, "ct-policy", cfg)
 
 
@@ -98,12 +127,7 @@ def enroll(root, role, envelope, reviewer_key):
     check(role in ("authority", "witness"), "log role required")
     cfg = policy(envelope, reviewer_key)
     with Store(root, "ct-" + role) as book:
-        check(book.own == cfg[role], "incorrect role key")
-        # These roles never receive the reviewer's private exclusion set.
-        with book.transaction():
-            updated = book.db.execute("UPDATE config SET peer=?,policy=? WHERE peer IS NULL",
-                                      (reviewer_key, stable(cfg)))
-            check(updated.rowcount == 1, "already configured")
+        pin(book, role, cfg)
     return identity(cfg)
 
 
@@ -178,7 +202,9 @@ def verify_offer(cfg, ticket, offer, certs):
 
 def grant_data(cfg, ticket, offer, before):
     data = ticket_data(cfg, ticket)
-    log.includes(cfg, before, input_leaf(cfg, ticket))
+    leaves = log.includes(cfg, before, input_leaf(cfg, ticket))
+    check(not any(item["kind"] == "result" and item["run"] == data["run"] for item in leaves),
+          "input already has a result")
     return dict(run=data["run"], policy=identity(cfg), ticket=identity(ticket), offer=identity(offer),
                 worker=offer["data"]["session"]["worker"], checkpoint=identity(before))
 
@@ -237,9 +263,29 @@ def summary(plan, data):
     score = data["score"]
     metric = (dict(edit_reward=score["edit_score"]["reward"]) if plan["mode"] == "edit"
               else dict(numerical_pass=score["passes_checks"]))
-    return dict(binding=data["binding"], profile=plan["profile"], mode=plan["mode"],
+    return dict(binding=data["binding"], profile=plan["profile"], mode=plan["mode"], arm=plan["arm"],
                 artifacts=identity(plan["artifacts"]), body=identity(data), metric=metric,
                 automatic_promotion=False)
+
+
+def check_claims(claims, profile, tag):
+    """Public schema is independent of the guest's summary builder."""
+    check(set(claims) == {"binding", "profile", "mode", "arm", "artifacts", "body", "metric",
+                          "automatic_promotion"} and equal(claims["binding"], tag)
+          and claims["automatic_promotion"] is False and claims["profile"] == profile
+          and claims["mode"] in jobs.SIZES, "unexpected certificate fields")
+    token(claims["body"])
+    token(claims["artifacts"])
+    metric = claims["metric"]
+    check(type(metric) is dict, "expected a public metric")
+    if claims["mode"] == "edit":
+        check(claims["arm"] in ("guided", "plain") and set(metric) == {"edit_reward"}
+              and type(metric["edit_reward"]) in (int, float)
+              and math.isfinite(metric["edit_reward"]), "invalid edit metric")
+    else:
+        check(claims["arm"] is None and set(metric) == {"numerical_pass"}
+              and type(metric["numerical_pass"]) is bool,
+              "invalid release metric")
 
 
 def guest(envelope, reviewer_key, root, ticket, exchange):
@@ -308,14 +354,20 @@ def decide(book, auth, notice, after, cert, data, traces):
     check(leaf["digest"] == identity(cert), "unlogged certificate")
     claims = open_packet(cert, "ct-certificate", session["worker"])
     profile = cfg["runtime"]["profile"]
+    check_claims(claims, profile, binding(cfg, grant, selection))
     check(set(data) == {"binding", "score", "captures", "salt"} and token(data["salt"])
-          and equal(data["binding"], binding(cfg, grant, selection))
-          and equal(claims, summary(plan, data)), "certificate fields")
+          and equal(data["binding"], claims["binding"]) and claims["mode"] == plan["mode"]
+          and claims["arm"] == plan["arm"]
+          and claims["body"] == identity(data) and claims["artifacts"] == identity(plan["artifacts"]),
+          "certificate fields")
     score = reviewer.rescore(book.root, plan, secret, groups, data, traces, session["worker"])
     check(equal(score, data["score"]), "committed score differs from reviewer calculation")
     live = profile == sb.REAL
     edit = plan["mode"] == "edit"
-    return dict(campaign=plan["campaign"], mode=plan["mode"], profile=profile,
+    expected = ({"edit_reward": score["edit_score"]["reward"]} if edit
+                else {"numerical_pass": score["passes_checks"]})
+    check(equal(claims["metric"], expected), "public metric differs from reviewer calculation")
+    return dict(campaign=plan["campaign"], mode=plan["mode"], arm=plan["arm"], profile=profile,
                 attestation=cfg["attestation"]["kind"], witnessed=True,
                 inputs=identity(selection), result=identity(cert), checkpoint=identity(after["head"]),
                 counts=plan["counts"], analysis=score, independently_rescored=True,
@@ -359,6 +411,8 @@ def report(book, name, certs=None, *, export=False):
         row = book.trial(name, "verified")
         auth = authorized(book, row, certs)
         receipt, saved = parse(row["commitment"]), parse(row["outcome"])
+        check(set(receipt) == {"notice", "after"} and set(saved) == {"certificate", "data"},
+              "unexpected retained fields")
         last = log.latest(book)
         check(last is not None, "lost reviewer checkpoint")
         log.extends(receipt["after"]["leaves"], last["leaves"])
@@ -372,40 +426,55 @@ def report(book, name, certs=None, *, export=False):
         if not export:
             return answer
         proof = dict(ticket=parse(row["start"])["ticket"], offer=parse(row["approval"]),
-                     grant=auth[4], before=auth[5], certificate=saved["certificate"], **receipt)
+                     grant=auth[4], before=auth[5], certificate=saved["certificate"],
+                     notice=receipt["notice"], after=receipt["after"])
         return packet(book.key, "ct-verified", proof)
 
 
-def audit(cfg, evidence, current, certs=None):
-    """Public verification against a separately obtained witness checkpoint, without private cases."""
-    policy_check(cfg)
+def _opening(cfg, evidence, leaves, certs, expected_ticket=None):
+    """Verify one opening against the already authenticated latest history."""
     proof = open_packet(evidence, "ct-verified", cfg["reviewer"])
+    check(set(proof) == {"ticket", "offer", "grant", "before", "notice", "after", "certificate"},
+          "unexpected proof fields")
     ticket, offer, grant, before, notice, after, cert = [
         proof[k] for k in ("ticket", "offer", "grant", "before", "notice", "after", "certificate")]
+    if expected_ticket is not None:
+        check(equal(ticket, expected_ticket), "certificate for a different ticket")
     session = verify_offer(cfg, ticket, offer, certs)
     data = open_packet(grant, "ct-grant", cfg["reviewer"])
     check(equal(data, grant_data(cfg, ticket, offer, before)), "audit authorization")
     leaf = result_leaf(cfg, grant, notice)
-    log.includes(cfg, after, leaf, before)
-    log.includes(cfg, current, leaf, after)
+    log.extends(log.includes(cfg, after, leaf, before), leaves)
     claims = open_packet(cert, "ct-certificate", session["worker"])
-    check(identity(cert) == leaf["digest"] and claims["automatic_promotion"] is False
-          and claims["profile"] == cfg["runtime"]["profile"] and claims["mode"] in jobs.SIZES
-          and equal(claims["binding"], dict(policy=identity(cfg), grant=identity(grant),
-                                            selection=data["run"])), "audit certificate")
+    check(identity(cert) == leaf["digest"], "audit certificate")
+    check_claims(claims, cfg["runtime"]["profile"],
+                 dict(policy=identity(cfg), grant=identity(grant), selection=data["run"]))
     return dict(result=leaf["digest"], inputs=leaf["run"], attestation=cfg["attestation"]["kind"],
-                profile=claims["profile"], mode=claims["mode"], artifacts=token(claims["artifacts"]),
+                profile=claims["profile"], mode=claims["mode"], arm=claims["arm"],
+                artifacts=token(claims["artifacts"]),
                 metric=claims["metric"], reviewer_signed=True, witnessed=True,
                 private_trace_checked_by_auditor=False, automatic_promotion=False)
 
 
+def audit(cfg, evidence, current, certs=None, *, expected_ticket=None):
+    """The auditor supplies a registered ticket independently of the result sender."""
+    check(expected_ticket is not None, "original ticket required for a single audit")
+    policy_check(cfg)
+    ticket_data(cfg, expected_ticket)
+    return _opening(cfg, evidence, log.inspect(cfg, current), certs, expected_ticket)
+
+
 def audit_all(cfg, proofs, current, certs=None):
     """Require one opening per logged result. Input-only reservations have no result to check."""
+    policy_check(cfg)
     leaves = log.inspect(cfg, current)
     expected = {item["run"]: item["digest"] for item in leaves if item["kind"] == "result"}
-    check(len(proofs) == len(expected), "missing or extra result certificate")
+    check(expected, "no logged results to audit")
+    count = len(expected)
     for proof in proofs:
-        result = audit(cfg, proof, current, certs)
+        check(expected, "extra result certificate")
+        result = _opening(cfg, proof, leaves, certs)
         check(expected.pop(result["inputs"], None) == result["result"], "unmatched result certificate")
-    return dict(checked_results=len(proofs), checkpoint=identity(current["head"]),
+    check(not expected, "missing result certificate")
+    return dict(checked_results=count, checkpoint=identity(current["head"]),
                 all_logged_results_verified=True, automatic_promotion=False)

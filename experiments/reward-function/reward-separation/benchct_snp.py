@@ -1,8 +1,11 @@
 """SEV-SNP adapter. Both the verifier binary and the AMD endorsement files are local pins."""
 import hashlib
+from datetime import datetime, timezone
 from pathlib import Path
 import subprocess
 import tempfile
+
+from cryptography import x509
 
 from assignment import file_bytes
 from pinned import check, sha
@@ -38,8 +41,21 @@ def pins(certs):
     return identity({name: hashlib.sha256(body).hexdigest() for name, body in certs.items()})
 
 
+def check_validity(certs):
+    """Local verifier time only. Chain and report checks are still mandatory."""
+    now = datetime.now(timezone.utc)
+    for name in CERTS:
+        parsed = x509.load_pem_x509_certificates(certs[name])
+        check(len(parsed) == 1, "expected exactly one certificate in " + name)
+        cert = parsed[0]
+        check(cert.not_valid_before_utc <= now <= cert.not_valid_after_utc,
+              "outside certificate validity period: " + name)
+
+
 def reference(directory, measurement, policy, tcb, version):
-    ref = dict(kind="sev-snp", snpguest=sha(CLI), certificates=pins(endorsements(directory)),
+    certs = endorsements(directory)
+    check_validity(certs)
+    ref = dict(kind="sev-snp", snpguest=sha(CLI), certificates=pins(certs),
                measurement=measurement, policy=policy, tcb=tcb, version=version)
     validate(ref)
     return ref
@@ -85,6 +101,7 @@ def verify(ref, session, report, directory):
     check(directory is not None, "reviewer endorsement directory required")
     certs = endorsements(directory)
     check(pins(certs) == ref["certificates"], "unapproved endorsement set")
+    check_validity(certs)
     with tempfile.TemporaryDirectory() as d:
         root = Path(d)
         folder = root / "certs"

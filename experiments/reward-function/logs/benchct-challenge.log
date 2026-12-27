@@ -1,0 +1,99 @@
+[Round 1 before changes, selected failure and summary lines]
+FAIL: test_mismatched_metric_must_fail_even_if_both_roles_agree (test_benchct.Protocol.test_mismatched_metric_must_fail_even_if_both_roles_agree)
+AssertionError: ValueError not raised
+FAIL: test_no_successful_result_audit_on_input_only_history (test_benchct.Protocol.test_no_successful_result_audit_on_input_only_history)
+AssertionError: ValueError not raised
+FAIL: test_public_export_is_closed_to_unexpected_recorded_fields (test_benchct.Protocol.test_public_export_is_closed_to_unexpected_recorded_fields)
+AssertionError: ValueError not raised
+FAIL: test_wrong_public_schema_is_not_a_valid_experiment (test_benchct.Protocol.test_wrong_public_schema_is_not_a_valid_experiment)
+AssertionError: ValueError not raised
+Ran 18 tests in 7.940s
+FAILED (failures=4)
+[Round 1 after changes, BenchCT suite]
+Ran 23 tests in 8.214s
+OK
+
+[Round 2 before changes, selected failure and summary lines]
+FAIL: test_only_pending_draws_can_be_released (test_benchct.Protocol.test_only_pending_draws_can_be_released)
+AssertionError: ValueError not raised
+FAIL: test_capacity_reserved_for_each_result (test_benchct.Protocol.test_capacity_reserved_for_each_result)
+AssertionError: ValueError not raised
+FAIL: test_ticket_has_one_serialization_before_logging (test_benchct.Protocol.test_ticket_has_one_serialization_before_logging)
+AssertionError: ValueError not raised
+FAIL: test_ledger_retains_approved_role_bindings (test_benchct.Protocol.test_ledger_retains_approved_role_bindings) (role='reviewer')
+AssertionError: ValueError not raised
+FAIL: test_ledger_retains_approved_role_bindings (test_benchct.Protocol.test_ledger_retains_approved_role_bindings) (role='authority')
+AssertionError: ValueError not raised
+FAIL: test_ledger_retains_approved_role_bindings (test_benchct.Protocol.test_ledger_retains_approved_role_bindings) (role='witness')
+AssertionError: ValueError not raised
+Ran 4 tests in 0.859s
+FAILED (failures=6)
+[Round 2 after changes, BenchCT suite]
+Ran 27 tests in 9.372s
+OK
+
+[Round 3 before changes, selected failure and summary lines]
+ERROR: test_whole_log_consumes_proofs_incrementally (test_benchct.Protocol.test_whole_log_consumes_proofs_incrementally)
+TypeError: object of type 'list_iterator' has no len()
+FAIL: test_single_audit_requires_the_original_ticket (test_benchct.Protocol.test_single_audit_requires_the_original_ticket)
+AssertionError: ValueError not raised
+FAIL: test_edit_certificates_identify_the_historical_arm (test_benchct.Protocol.test_edit_certificates_identify_the_historical_arm)
+AssertionError: None != 'guided'
+Ran 3 tests in 2.602s
+FAILED (failures=2, errors=1)
+[Round 3 after changes, BenchCT suite]
+Ran 30 tests in 12.191s
+OK
+
+[Round 4 before changes, selected failure and summary lines]
+FAIL: test_adapter_checks_validity_independently_of_tool_status (test_benchct.HardwareBoundary.test_adapter_checks_validity_independently_of_tool_status) (name='ark.pem', period=(-3, -2))
+AssertionError: ValueError not raised
+FAIL: test_adapter_checks_validity_independently_of_tool_status (test_benchct.HardwareBoundary.test_adapter_checks_validity_independently_of_tool_status) (name='ark.pem', period=(2, 3))
+AssertionError: ValueError not raised
+FAIL: test_adapter_checks_validity_independently_of_tool_status (test_benchct.HardwareBoundary.test_adapter_checks_validity_independently_of_tool_status) (name='ask.pem', period=(-3, -2))
+AssertionError: ValueError not raised
+FAIL: test_adapter_checks_validity_independently_of_tool_status (test_benchct.HardwareBoundary.test_adapter_checks_validity_independently_of_tool_status) (name='ask.pem', period=(2, 3))
+AssertionError: ValueError not raised
+FAIL: test_adapter_checks_validity_independently_of_tool_status (test_benchct.HardwareBoundary.test_adapter_checks_validity_independently_of_tool_status) (name='vcek.pem', period=(-3, -2))
+AssertionError: ValueError not raised
+FAIL: test_adapter_checks_validity_independently_of_tool_status (test_benchct.HardwareBoundary.test_adapter_checks_validity_independently_of_tool_status) (name='vcek.pem', period=(2, 3))
+AssertionError: ValueError not raised
+FAIL: test_reference_rejects_malformed_or_ambiguous_endorsement (test_benchct.HardwareBoundary.test_reference_rejects_malformed_or_ambiguous_endorsement) (size=17)
+AssertionError: ValueError not raised
+FAIL: test_reference_rejects_malformed_or_ambiguous_endorsement (test_benchct.HardwareBoundary.test_reference_rejects_malformed_or_ambiguous_endorsement) (size=706)
+AssertionError: ValueError not raised
+Ran 6 tests in 0.015s
+FAILED (failures=8)
+[Round 4 after changes, BenchCT suite]
+Ran 32 tests in 12.985s
+OK
+
+[Round 5 new checks]
+test_racing_release_issues_one_encrypted_dispatch (test_benchct.Protocol.test_racing_release_issues_one_encrypted_dispatch) ... ok
+test_reverse_delivery_preserves_latest_prefix (test_benchct.Protocol.test_reverse_delivery_preserves_latest_prefix) ... ok
+test_reopened_custodians_replay_same_decision (test_benchct.Protocol.test_reopened_custodians_replay_same_decision) ... ok
+test_release_metric_is_boolean_and_has_no_edit_arm (test_benchct.Protocol.test_release_metric_is_boolean_and_has_no_edit_arm) ... ok
+test_imported_history_pin_survives_reopen (test_benchct.Protocol.test_imported_history_pin_survives_reopen) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 2.850s
+
+OK
+
+[Final verify.py --parents, selected summary lines]
+Verified 73 manifest entries
+Ran 8 tests in 7.946s
+OK
+Ran 16 tests in 79.065s
+OK
+Ran 17 tests in 51.463s
+OK
+Ran 37 tests in 14.907s
+OK
+Ran 7 tests in 0.856s
+OK
+Passed 808 slider, key, and subset combinations and exact cutoff checks.
+Passed 308 filter, case and arm checks.
+All checks passed.
+Verified 73 manifest entries
+All checks passed.

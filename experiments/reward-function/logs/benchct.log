@@ -1,23 +1,42 @@
+test_adapter_checks_validity_independently_of_tool_status (__main__.HardwareBoundary.test_adapter_checks_validity_independently_of_tool_status) ... ok
 test_fixture_offer_cannot_open_live_panel (__main__.HardwareBoundary.test_fixture_offer_cannot_open_live_panel) ... ok
 test_no_fallback_when_tool_or_endorsements_missing (__main__.HardwareBoundary.test_no_fallback_when_tool_or_endorsements_missing) ... ok
+test_reference_rejects_malformed_or_ambiguous_endorsement (__main__.HardwareBoundary.test_reference_rejects_malformed_or_ambiguous_endorsement) ... ok
 test_refuse_untrusted_report_fields (__main__.HardwareBoundary.test_refuse_untrusted_report_fields) ... ok
 test_verifier_requires_both_tool_checks (__main__.HardwareBoundary.test_verifier_requires_both_tool_checks) ... ok
 test_append_idempotence_fork_rollback_and_double_result (__main__.Protocol.test_append_idempotence_fork_rollback_and_double_result) ... ok
+test_capacity_reserved_for_each_result (__main__.Protocol.test_capacity_reserved_for_each_result) ... ok
 test_changed_runtime_stops_before_offer (__main__.Protocol.test_changed_runtime_stops_before_offer) ... ok
 test_complete_log_and_fresh_reply (__main__.Protocol.test_complete_log_and_fresh_reply) ... ok
 test_consistent_signatures_but_missing_inclusion (__main__.Protocol.test_consistent_signatures_but_missing_inclusion) ... ok
 test_dispatch_ciphertext_and_restarted_guest (__main__.Protocol.test_dispatch_ciphertext_and_restarted_guest) ... ok
 test_distinct_roles_and_legacy_refusal (__main__.Protocol.test_distinct_roles_and_legacy_refusal) ... ok
+test_edit_certificates_identify_the_historical_arm (__main__.Protocol.test_edit_certificates_identify_the_historical_arm) ... ok
+test_imported_history_pin_survives_reopen (__main__.Protocol.test_imported_history_pin_survives_reopen) ... ok
 test_input_checkpoint_and_stale_offer (__main__.Protocol.test_input_checkpoint_and_stale_offer) ... ok
 test_interrupted_worker_no_result (__main__.Protocol.test_interrupted_worker_no_result) ... ok
+test_ledger_retains_approved_role_bindings (__main__.Protocol.test_ledger_retains_approved_role_bindings) ... ok
 test_merkle_shape (__main__.Protocol.test_merkle_shape) ... ok
+test_mismatched_metric_must_fail_even_if_both_roles_agree (__main__.Protocol.test_mismatched_metric_must_fail_even_if_both_roles_agree) ... ok
+test_no_successful_result_audit_on_input_only_history (__main__.Protocol.test_no_successful_result_audit_on_input_only_history) ... ok
 test_no_unsigned_or_wrong_witness_reveal (__main__.Protocol.test_no_unsigned_or_wrong_witness_reveal) ... ok
+test_only_pending_draws_can_be_released (__main__.Protocol.test_only_pending_draws_can_be_released) ... ok
+test_public_export_is_closed_to_unexpected_recorded_fields (__main__.Protocol.test_public_export_is_closed_to_unexpected_recorded_fields) ... ok
+test_public_number_cannot_differ_from_independent_result (__main__.Protocol.test_public_number_cannot_differ_from_independent_result) ... ok
+test_racing_release_issues_one_encrypted_dispatch (__main__.Protocol.test_racing_release_issues_one_encrypted_dispatch) ... ok
 test_relay_cannot_replace_return_or_result (__main__.Protocol.test_relay_cannot_replace_return_or_result) ... ok
 test_relay_cannot_supply_a_worker_return (__main__.Protocol.test_relay_cannot_supply_a_worker_return) ... ok
+test_release_metric_is_boolean_and_has_no_edit_arm (__main__.Protocol.test_release_metric_is_boolean_and_has_no_edit_arm) ... ok
+test_reopened_custodians_replay_same_decision (__main__.Protocol.test_reopened_custodians_replay_same_decision) ... ok
+test_reverse_delivery_preserves_latest_prefix (__main__.Protocol.test_reverse_delivery_preserves_latest_prefix) ... ok
 test_roundtrip_private_and_public (__main__.Protocol.test_roundtrip_private_and_public) ... ok
 test_signed_score_still_requires_independent_rescoring (__main__.Protocol.test_signed_score_still_requires_independent_rescoring) ... ok
+test_single_audit_requires_the_original_ticket (__main__.Protocol.test_single_audit_requires_the_original_ticket) ... ok
+test_ticket_has_one_serialization_before_logging (__main__.Protocol.test_ticket_has_one_serialization_before_logging) ... ok
+test_whole_log_consumes_proofs_incrementally (__main__.Protocol.test_whole_log_consumes_proofs_incrementally) ... ok
+test_wrong_public_schema_is_not_a_valid_experiment (__main__.Protocol.test_wrong_public_schema_is_not_a_valid_experiment) ... ok
 
 ----------------------------------------------------------------------
-Ran 18 tests in 6.783s
+Ran 37 tests in 15.170s
 
 OK

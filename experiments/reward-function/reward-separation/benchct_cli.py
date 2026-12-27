@@ -68,7 +68,8 @@ def parser():
     command("report", "store", "campaign")
     command("export", "store", "campaign")
     command("latest", "store", "challenge")
-    command("audit", "policy", "key", "proof", "latest", "challenge")
+    a = command("audit", "policy", "key", "proof", "latest", "challenge")
+    a.add_argument("--ticket", type=Path, required=True, help="independently retained input ticket")
     command("audit-all", "policy", "key", "latest", "challenge").add_argument("proofs", nargs="*", type=Path)
     for action in ("release", "verify", "report", "export", "audit", "audit-all"):
         sub.choices[action].add_argument("--certs", type=Path)
@@ -93,8 +94,8 @@ def run(a):
         cfg = ct.policy(read(a.policy), a.key)
         current = ct.log.current(cfg, message(a.latest), a.challenge)
         if action == "audit":
-            return ct.audit(cfg, message(a.proof), current, a.certs)
-        return ct.audit_all(cfg, [message(f) for f in a.proofs], current, a.certs)
+            return ct.audit(cfg, message(a.proof), current, a.certs, expected_ticket=read(a.ticket))
+        return ct.audit_all(cfg, (message(f) for f in a.proofs), current, a.certs)
     if action in ("register", "append"):
         with ct.store(a.store, "authority") as book:
             if action == "register":

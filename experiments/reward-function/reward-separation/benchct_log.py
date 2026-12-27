@@ -1,11 +1,19 @@
 """Small offline transparency log. A complete prefix is the inclusion and consistency proof."""
 import hashlib
+import re
 import time
 
 from pinned import check, parse
-from receipts import equal, identity, open_packet, packet, stable, token
+from receipts import equal, identity, open_packet as verify_packet, packet, stable, token
 
 LIMIT = 16_384
+
+
+def open_packet(envelope, purpose, pub):
+    """IDs cover the serialized envelope. Accept exactly the sender's signature encoding."""
+    check(type(envelope) is dict and type(envelope.get("signature")) is str and
+          re.fullmatch("[0-9a-f]{128}", envelope["signature"]), "noncanonical signature encoding")
+    return verify_packet(envelope, purpose, pub)
 
 
 def root(entries):
@@ -31,6 +39,7 @@ def inspect(policy, snapshot, *, witnessed=True):
     leaves = snapshot["leaves"]
     check(type(leaves) is list and 0 < len(leaves) <= LIMIT, "checkpoint length")
     seen = set()
+    inputs = 0
     for item in leaves:
         check(type(item) is dict and set(item) == {"kind", "run", "digest"}, "leaf fields")
         kind, run = item["kind"], token(item["run"])
@@ -38,6 +47,10 @@ def inspect(policy, snapshot, *, witnessed=True):
         check(kind in ("inputs", "result") and (kind, run) not in seen and
               (kind == "inputs" or ("inputs", run) in seen), "unexpected or repeated leaf")
         seen.add((kind, run))
+        if kind == "inputs":
+            inputs += 1
+    # A pending draw must still be able to append its result if all other draws finish first.
+    check(2 * inputs <= LIMIT, "insufficient result capacity")
     head = open_packet(snapshot["head"], "ct-head", policy["authority"])
     check(equal(head, header(policy, leaves)), "incorrect log root or size")
     if witnessed:
@@ -120,6 +133,7 @@ def answer(book, challenge):
 
 def current(policy, reply, challenge):
     data = open_packet(reply, "ct-current", policy["witness"])
-    check(data["challenge"] == token(challenge), "stale witness reply")
+    check(set(data) == {"challenge", "checkpoint"} and data["challenge"] == token(challenge),
+          "stale witness reply")
     inspect(policy, data["checkpoint"])
     return data["checkpoint"]

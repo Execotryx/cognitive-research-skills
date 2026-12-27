@@ -90,7 +90,8 @@ def exercise(root, mode, candidate):
     nonce = secrets.token_hex(32)
     latest = call("witness", "latest", "state", nonce)
     audit = call("authority", "audit", "policy", keys["reviewer"],
-                 transfer("authority", "proof", proof), transfer("authority", "latest", latest), nonce)
+                 transfer("authority", "proof", proof), transfer("authority", "latest", latest), nonce,
+                 "--ticket", "ticket")
     full = call("authority", "audit-all", "policy", keys["reviewer"], "latest", nonce, "proof")
     if full["checked_results"] != 1 or audit["result"] != report["result"] or audit["automatic_promotion"]:
         raise RuntimeError("independent public verification failed")
